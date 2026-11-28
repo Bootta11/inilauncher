@@ -49,6 +49,10 @@
 
 - title: Look
   items:
+    - title: Just the basics
+      shot: basic
+      alt: The home screen with only the time, the date and four app names in plain text, no icons
+      text: Out of the box it's the time, the date and your apps as plain words. No icons, no badges, every extra off.
     - title: Fonts
       shot: font
       alt: The home screen in a serif font

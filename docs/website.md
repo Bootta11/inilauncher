@@ -12,12 +12,18 @@ developer docs in `docs/` stay out of it.
 
 ## Editing
 
-- **Text and layout:** `site/index.html`, `site/_layouts/default.html` (header and footer), `site/assets/site.css`.
-  Dark by default, light when the device prefers it. The header's switch (Auto → Dark → Light) overrides that and is
-  remembered in the visitor's browser.
-- **Feature cards:** `site/_data/features.yml`, grouped as on the page. Each card names a `shot`: the page shows
-  `site/assets/shots/features/<shot>-dark.webp` or `-light.webp` to match the theme (`single: true` uses one picture for
-  both, `fit: contain` for pictures that aren't a whole screen). `more` lists features without a picture.
+- **Text and layout:** `site/index.html`, `site/_layouts/default.html` (header and footer), `site/assets/site.css`,
+  `site/assets/site.js`. Dark by default, light when the device prefers it. The header's switch (Auto → Dark → Light)
+  overrides that and is remembered in the visitor's browser; screenshots fade between their dark and light picture.
+- **Motion:** the hero phone is drawn in HTML over `site/assets/shots/wall-dark|light.webp` (the screenshot
+  wallpapers) and plays a short demo: swipe up, type "cam", Camera opens. Its text matches the `home` screenshot, so
+  change both together. Each feature group plays through its pictures (5 s each), pauses on hover or out of view,
+  and stops once the visitor picks one. Sections rise in on scroll. With *reduce motion* on the visitor's device
+  nothing moves: `<html>` gets the `anim` class only without it, and every animation is scoped to that class.
+- **Feature tour:** `site/_data/features.yml`. Each group is one block of the tour, its items are the tabs. Each item
+  names a `shot`: `site/assets/shots/features/<shot>-dark.webp` and `-light.webp` (`single: true` uses one picture for
+  both, `fit: contain` for pictures that aren't a whole screen). `more` is the "Also here" list. Keep item texts to one
+  or two lines; on phones only the titles show as tabs, with the selected text under them.
 - **Download buttons:** set `play_url` (and optionally `apk_url`) in `site/_config.yml`. A button shows only when it
   has a link; until then the page offers the source code.
 - **Screenshots:** `site/assets/shots/features/*.webp`, 720 px wide, taken on the screenshot emulator
@@ -26,8 +32,11 @@ developer docs in `docs/` stay out of it.
   phone. Convert with `cwebp -q 78 -resize 720 0 in.png -o out.webp`.
 - **Privacy policy:** keep `site/privacy.md` in step with [Permissions & privacy](permissions.md) whenever a feature
   changes what it needs or sends, and update its date.
-- **Preview locally:** `docker run --rm -v "$PWD/site:/srv/jekyll" -p 4000:4000 jekyll/jekyll:3.8 jekyll serve`, then
-  open http://localhost:4000.
+- **Preview locally:** `scripts/site.sh`, then open http://inilauncher-site.localhost:4000 (`SITE_PORT` for another
+  port). It builds with the same Jekyll and plugins as GitHub Pages (the `github-pages` gem in `scripts/site/Gemfile`),
+  in Docker, and reloads the page on every save. Needs Docker (e.g. Rancher Desktop) running; the first start
+  downloads the gems into the `inilauncher-site-gems` volume. Ctrl+C stops it. Check both themes, a phone width, and
+  *reduce motion* (DevTools → Rendering → Emulate prefers-reduced-motion) before pushing.
 
 ## One-time setup
 

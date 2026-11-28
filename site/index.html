@@ -4,58 +4,103 @@ title: Inilauncher
 body_class: home
 ---
 {% comment %}
-Each feature card shows a dark and a light screenshot (site/assets/shots/features/<shot>-dark|light.webp); the CSS
-shows the one that matches the page's theme. The cards come from site/_data/features.yml.
+Hero: a live phone drawn in HTML over the screenshot wallpapers (assets/shots/wall-dark|light.webp); site.js plays the
+demo (swipe up, type "cam", Camera opens). Its text matches the home-dark screenshot.
+Tour: one block per group in site/_data/features.yml. Each item is a tab with a dark and a light screenshot
+(assets/shots/features/<shot>-dark|light.webp) stacked in the phone; the theme fades between them. `more` is the
+"Also here" list.
 {% endcomment %}
 {% assign groups = site.data.features %}
 
 <section class="hero">
   <div class="hero-text">
-    <p class="eyebrow">Home screen for Android</p>
-    <h1>Less phone.<br>More you.</h1>
-    <p class="lede">Inilauncher is a calm, text-first home screen. A few apps, a fast search and simple gestures. When you want more, turn on only the extras you need.</p>
-    <div class="actions">
+    <p class="eyebrow in" style="--i:0">Home screen for Android</p>
+    <h1 class="in" style="--i:1">Less phone.<br>More you.</h1>
+    <p class="lede in" style="--i:2">Inilauncher is a calm, text-first home screen. A few apps, a fast search and simple gestures. When you want more, turn on only the extras you need.</p>
+    <div class="actions in" style="--i:3">
       {% if site.play_url != "" %}<a class="button primary" href="{{ site.play_url }}">Get it on Google Play</a>{% endif %}
       {% if site.apk_url != "" %}<a class="button{% if site.play_url == "" %} primary{% endif %}" href="{{ site.apk_url }}">Download APK</a>{% endif %}
       <a class="button{% if site.play_url == "" and site.apk_url == "" %} primary{% endif %}" href="{{ site.source_url }}">Source code</a>
     </div>
-    <p class="promise">No ads · No tracking · Internet features are opt&#8209;in</p>
+    <p class="promise in" style="--i:4">No ads · No tracking · Internet features are opt&#8209;in</p>
   </div>
-  <figure class="phone">
-    <img class="shot-dark" src="/assets/shots/features/home-dark.webp" alt="Inilauncher home screen: the time, weather, upcoming events, a note and four app names over a night sky" width="720" height="1600">
-    <img class="shot-light" src="/assets/shots/features/home-light.webp" alt="Inilauncher home screen in the light theme over a snowy forest" width="720" height="1600">
+
+  <figure class="stage-wrap in">
+    <div class="phone" role="img" aria-label="Inilauncher on a phone: the time, the weather, upcoming events, a note and four app names. A short demo swipes up, types cam and opens Camera.">
+      <div class="screen" id="screen">
+        <img class="wall shot-dark" src="/assets/shots/wall-dark.webp" alt="" width="720" height="1600">
+        <img class="wall shot-light" src="/assets/shots/wall-light.webp" alt="" width="720" height="1600">
+        <div class="layer home" id="home">
+          <p class="clock" id="clock">8:36</p>
+          <p class="screentime">21m</p>
+          <p class="date" id="date">Sat, 28 Nov, 100%</p>
+          <p class="weather">14° Cloudy</p>
+          <p class="events">8:30 PM Team standup<br>8:33 PM Coffee with Mateo<br>10:00 PM Lunch with Maya</p>
+          <p class="note">Call the dentist before 5</p>
+          <p class="notes">2 notifications</p>
+          <ul class="apps">
+            <li><span class="dot">CM</span>Camera</li>
+            <li><span class="dot">CC</span>Clock</li>
+            <li><span class="dot">CL</span>Calendar</li>
+            <li><span class="dot">CN</span>Contacts</li>
+          </ul>
+          <p class="more">···</p>
+        </div>
+        <div class="layer drawer" id="drawer">
+          <div class="search"><span id="typed"></span><span class="caret"></span></div>
+          <ul class="apps" id="list"></ul>
+        </div>
+        <div class="launched" id="launched">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>
+        </div>
+        <div class="finger" id="finger"></div>
+      </div>
+    </div>
+    <figcaption class="stage-caption" id="caption" aria-hidden="true">&nbsp;</figcaption>
   </figure>
 </section>
 
 <section id="features" class="features">
-  <h2>Everything it does</h2>
-  <p class="section-lede">Out of the box it's just your apps. Every extra below is off until you turn it on in <strong>Settings → Extras</strong>.</p>
+  <h2 class="reveal">Everything it does</h2>
+  <p class="section-lede reveal" style="--i:1">Out of the box it's just your apps. Every extra below is off until you turn it on in <strong>Settings → Extras</strong>.</p>
 
   {% for group in groups %}
-  <div class="group">
-    <h3 class="group-title">{{ group.title }}</h3>
-    <div class="cards">
-      {% for f in group.items %}
-      <article class="card">
-        <div class="frame{% if f.fit == 'contain' %} contain{% endif %}">
-          <img class="shot-dark" src="/assets/shots/features/{{ f.shot }}-dark.webp" alt="{{ f.alt }}" loading="lazy">
-          <img class="shot-light" src="/assets/shots/features/{{ f.shot }}{% if f.single %}-dark{% else %}-light{% endif %}.webp" alt="{{ f.alt }}" loading="lazy">
+  {% assign g = forloop.index %}
+  <div class="area{% cycle '', ' flip' %}" aria-labelledby="g{{ g }}-h">
+    <div class="gal{% if group.items.size > 1 %} auto{% endif %}">
+      <div class="area-text">
+        <h3 class="group-title reveal" id="g{{ g }}-h">{{ group.title }}</h3>
+        <div class="tabs reveal" role="tablist" aria-label="{{ group.title }}" style="--i:1">
+          {% for f in group.items %}
+          <button class="tab" type="button" role="tab" id="g{{ g }}-t{{ forloop.index }}" aria-controls="g{{ g }}-s{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false" tabindex="-1{% endif %}"><b>{{ f.title }}</b><span>{{ f.text }}</span><em class="bar"><i></i></em></button>
+          {% endfor %}
         </div>
-        <h4>{{ f.title }}</h4>
-        <p>{{ f.text }}</p>
-      </article>
-      {% endfor %}
+        <p class="active-text" aria-hidden="true">{{ group.items.first.text }}</p>
+        {% if group.more %}
+        <p class="also-h reveal">Also here</p>
+        <ul class="also reveal">
+          {% for m in group.more %}<li><strong>{{ m.title }}.</strong> {{ m.text }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      <div class="slides reveal" style="--i:2">
+        {% for f in group.items %}
+        {% if f.single %}{% assign light = f.shot | append: '-dark' %}{% else %}{% assign light = f.shot | append: '-light' %}{% endif %}
+        {% if forloop.first %}{% assign src = 'src' %}{% else %}{% assign src = 'data-src' %}{% endif %}
+        <figure class="slide{% if forloop.first %} on{% endif %}" role="tabpanel" id="g{{ g }}-s{{ forloop.index }}" aria-labelledby="g{{ g }}-t{{ forloop.index }}"{% unless forloop.first %} aria-hidden="true"{% endunless %}>
+          <div class="frame{% if f.fit == 'contain' %} contain{% endif %}">
+            <img class="shot-dark" {{ src }}="/assets/shots/features/{{ f.shot }}-dark.webp" alt="{{ f.alt }}"{% if g > 1 %} loading="lazy"{% endif %}>
+            <img class="shot-light" {{ src }}="/assets/shots/features/{{ light }}.webp" alt=""{% if g > 1 %} loading="lazy"{% endif %}>
+          </div>
+        </figure>
+        {% endfor %}
+      </div>
     </div>
-    {% if group.more %}
-    <ul class="also" aria-label="Also in {{ group.title }}">
-      {% for m in group.more %}<li><strong>{{ m.title }}.</strong> {{ m.text }}</li>{% endfor %}
-    </ul>
-    {% endif %}
   </div>
   {% endfor %}
 </section>
 
-<section class="privacy-note">
+<section class="privacy-note reveal">
   <h2>Your phone, your data</h2>
   <p>Inilauncher has no account, no ads and no analytics. What it knows about you stays on your phone. The few features that use the internet, like weather, are off until you turn them on, and the <a href="/privacy">privacy policy</a> lists exactly what each one sends.</p>
 </section>

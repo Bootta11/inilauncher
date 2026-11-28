@@ -1,0 +1,6 @@
+# Local preview of the website (scripts/site.sh). The github-pages gem pins the same Jekyll and plugins that
+# GitHub Pages (actions/jekyll-build-pages) uses, so the preview builds like the deploy.
+source "https://rubygems.org"
+
+gem "github-pages", group: :jekyll_plugins
+gem "webrick"   # Jekyll 3's server on Ruby 3
