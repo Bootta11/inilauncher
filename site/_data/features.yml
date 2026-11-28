@@ -20,6 +20,8 @@
       alt: The widget panel with a clock widget
       text: A widget panel one tap away, at the top of the app list or on a swipe. Drag widgets around and resize them to fit.
   more:
+    - title: Gestures
+      text: swipe left or right to open an app, swipe down for notifications, double-tap to lock.
     - title: Music controls
       text: what's playing, with previous, play/pause and next.
     - title: Per-app swipes
@@ -27,10 +29,18 @@
 
 - title: Search & app list
   items:
-    - title: An app list that keeps up
-      shot: applist
-      alt: The app list with suggested apps at the top, Widgets and a Tools folder, and an A to Z strip on the right
-      text: Suggested apps at the top, folders, and an A–Z strip on the side to jump through a long list with your thumb.
+    - title: Your most-used apps first
+      shot: suggested
+      alt: The app list with four suggested apps in a row at the top, then Widgets and the apps from A to Z
+      text: A row of the apps you open most, often or at this time of day, above the list. Worked out on your phone.
+    - title: A–Z strip
+      shot: azstrip
+      alt: The app list jumping to the letter L while a thumb drags along the letter strip on the right, with a big L bubble
+      text: Drag along the letters on the side to jump through a long list with your thumb. A big letter shows where you are.
+    - title: Hold an app
+      shot: appmenu
+      alt: A row of actions over an app in the list, with Uninstall, Rename, Hide, Folder, Sub list, Info and Close
+      text: Rename it, hide it, put it in a folder or the sub list, open its app info or uninstall it.
     - title: Folders
       shot: folder
       alt: A folder named Tools open over the app list
@@ -45,7 +55,11 @@
       text: Type a sum in the search box and the answer appears. Tap it to copy.
   more:
     - title: Sort by usage
-      text: put the apps you open most at the top.
+      text: keep A to Z, but put the apps you open most first within each letter.
+    - title: Auto-open switch
+      text: hold back the one-match auto-open when you just want to look an app up.
+    - title: Hidden apps
+      text: keep apps out of the list without uninstalling them.
 
 - title: Look
   items:
@@ -75,6 +89,8 @@
       text: light theme, no animations and no blur for e-ink screens.
     - title: Gesture animations
       text: the home screen follows your finger as you swipe.
+    - title: Text size and alignment
+      text: bigger or smaller names, on the left, in the middle or on the right.
 
 - title: Settings & sharing
   items:
@@ -98,8 +114,17 @@
       fit: contain
       alt: The feedback menu with report a bug and suggest a feature
       text: Report a bug or suggest a feature from Settings. Nothing is sent until you send it.
+    - title: Gestures and updates
+      shot: gestures-updates
+      fit: contain
+      alt: Settings with the swipe-left and swipe-right apps, double tap to lock, and What's new and Check for updates at the bottom
+      text: Pick the apps for left and right swipes, turn on double-tap to lock, and check for a new version.
+    - title: What's new
+      shot: whatsnew
+      alt: The What's new tour after an update, with a picture of the new export dialog
+      text: After each update, a short tour of what changed, with pictures. Settings → What's new shows it again.
   more:
     - title: Lock hidden apps
       text: your fingerprint, face or screen lock before hidden apps show.
-    - title: What's new
-      text: a short tour of the changes after each update.
+    - title: Updates in the app
+      text: a card on the home screen when a new version is out; it downloads and installs itself.
