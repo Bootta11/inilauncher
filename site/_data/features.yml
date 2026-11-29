@@ -73,8 +73,9 @@
       text: Sans, condensed, serif, monospace or casual, using the fonts already on your phone.
     - title: Icons, if you want them
       shot: icons
-      alt: The home screen with colourful app icons next to the names
-      text: Keep it text only, or add letter dots, system icons, monochrome or grayscale icons, or an icon pack.
+      fit: contain
+      alt: The home app list in seven side-by-side slices, one per icon style, from left to right text only, system, monochrome, grayscale, letter dots, colour letter dots and colour outline dots
+      text: Keep it text only, or add system, monochrome or grayscale icons, letter dots in plain, colour or outline, or an icon pack.
     - title: Day & night
       shot: daynight
       single: true

@@ -30,6 +30,10 @@ developer docs in `docs/` stay out of it.
   ([App releases & updates → The screenshot emulator](app-updates.md#the-screenshot-emulator)) with every extra turned
   on, made-up contacts and calendar events, and text messages sent with `adb emu sms send`. Nothing comes from a personal
   phone. Convert with `cwebp -q 78 -resize 720 0 in.png -o out.webp`.
+  To compare several looks in one picture, take one shot per look with only that setting changed and combine them
+  with `scripts/split-shot.py` (it writes the 720 px WebP itself). The icons picture puts the same slice of the demo
+  home screen side by side, one per icon style (`off system mono gray letter letter_color letter_outline`):
+  `--columns 40,880,250,1560` on the 1080 × 2400 emulator, with `--line 20,30,40,90` for the light one.
 - **Privacy policy:** keep `site/privacy.md` in step with [Permissions & privacy](permissions.md) whenever a feature
   changes what it needs or sends, and update its date.
 - **Preview locally:** `scripts/site.sh`, then open http://inilauncher-site.localhost:4000 (`SITE_PORT` for another
