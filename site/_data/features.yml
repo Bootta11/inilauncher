@@ -73,8 +73,16 @@
       text: Sans, condensed, serif, monospace or casual, using the fonts already on your phone.
     - title: Icons, if you want them
       shot: icons
-      fit: contain
-      alt: The home app list in seven side-by-side slices, one per icon style, from left to right text only, system, monochrome, grayscale, letter dots, colour letter dots and colour outline dots
+      # The phone fades through these, one home screen per style (icons-<s>-dark|light.webp).
+      cycle:
+        - { s: "off", label: Text only }
+        - { s: system, label: System icons }
+        - { s: mono, label: Monochrome }
+        - { s: gray, label: Grayscale }
+        - { s: letter, label: Letter dots }
+        - { s: letter-color, label: Colour dots }
+        - { s: letter-outline, label: Outline dots }
+      alt: The home screen changing through the icon styles, text only, system, monochrome, grayscale, letter dots, colour dots and outline dots
       text: Keep it text only, or add system, monochrome or grayscale icons, letter dots in plain, colour or outline, or an icon pack.
     - title: Day & night
       shot: daynight

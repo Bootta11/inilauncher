@@ -162,6 +162,45 @@
   });
   document.addEventListener('visibilitychange', function () { gals.forEach(function (s) { s(); }); });
 
+  /* ---------- pictures that cycle (the icon styles): while shown, step through every 1.5 s with the name in a chip,
+     starting over each time the picture comes back. Tap steps by hand; with reduced motion only tapping does. ---------- */
+  document.querySelectorAll('.frame.cycle').forEach(function (frame) {
+    var steps = Array.prototype.slice.call(frame.querySelectorAll('.cyc'));
+    var label = frame.querySelector('.cyc-label');
+    var slide = frame.closest('.slide');
+    var k = 0, timer = null, inView = false;
+    var go = function (i) {
+      k = (i + steps.length) % steps.length;
+      steps.forEach(function (s, j) { s.classList.toggle('on', j === k); });
+      if (!label) return;
+      var text = steps[k].dataset.label;
+      if (!motionOn()) { label.textContent = text; return; }
+      label.style.opacity = 0;
+      setTimeout(function () { label.textContent = text; label.style.opacity = 1; }, 200);
+    };
+    var sync = function () {
+      var run = motionOn() && inView && !document.hidden && slide.classList.contains('on');
+      if (run && !timer) timer = setInterval(function () { go(k + 1); }, 1500);
+      if (!run && timer) { clearInterval(timer); timer = null; }
+    };
+    new MutationObserver(function () {
+      if (!slide.classList.contains('on')) go(0); // back to the start, ready for next time
+      sync();
+    }).observe(slide, { attributes: true, attributeFilter: ['class'] });
+    new IntersectionObserver(function (es) { inView = es[0].isIntersecting; sync(); }).observe(frame);
+    document.addEventListener('visibilitychange', sync);
+    reduce.addEventListener('change', sync);
+    var sx = null; // a tap (not a swipe, which changes the feature) shows the next style
+    frame.addEventListener('pointerdown', function (e) { sx = e.clientX; });
+    frame.addEventListener('pointerup', function (e) {
+      if (sx !== null && Math.abs(e.clientX - sx) < 10) {
+        go(k + 1);
+        if (timer) { clearInterval(timer); timer = null; sync(); }
+      }
+      sx = null;
+    });
+  });
+
   /* ---------- sections rise in as they scroll into view ---------- */
   var io = new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove('pre'); io.unobserve(e.target); } });

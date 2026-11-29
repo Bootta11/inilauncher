@@ -160,7 +160,7 @@ h2 { font-weight: 300; font-size: clamp(30px, 4.5vw, 44px); letter-spacing: -.01
 .bar i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); background: var(--text); border-radius: inherit; }
 .tab[aria-selected="true"] .bar { opacity: 1; }
 .tab[aria-selected="true"] .bar i { transform: scaleX(1); }
-.anim .gal.auto .tab[aria-selected="true"] .bar i { animation: fill 5s linear both; }
+.anim .gal.auto .tab[aria-selected="true"] .bar i { animation: fill var(--dwell, 5s) linear both; }
 .anim .gal.auto.paused .tab[aria-selected="true"] .bar i { animation-play-state: paused; }
 @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .slides { display: grid; touch-action: pan-y; }
@@ -173,6 +173,14 @@ h2 { font-weight: 300; font-size: clamp(30px, 4.5vw, 44px); letter-spacing: -.01
 .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .frame.contain img { inset: 0 14px; width: calc(100% - 28px); object-fit: contain; object-position: center; }
 .frame.contain img { filter: drop-shadow(0 10px 24px rgb(0 0 0 / .25)); }
+/* A picture that cycles (e.g. the icon styles): stacked home screens fade into each other, the name in a chip. */
+.cyc { position: absolute; inset: 0; opacity: 0; }
+.cyc.on { opacity: 1; }
+.anim .cyc { transition: opacity .6s var(--ease); }
+.cyc-label { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); padding: 5px 14px; border-radius: 999px;
+  background: rgb(0 0 0 / .55); color: #fff; font-size: 13px; white-space: nowrap; pointer-events: none;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.anim .cyc-label { transition: opacity .2s; }
 /* On phones the selected feature's text shows under the tabs, since the tabs only show titles. */
 .active-text { display: none; color: var(--muted); font-size: 15px; margin: 0; min-height: 3.2em; order: -1; }
 .also-h { color: var(--muted); text-transform: uppercase; letter-spacing: .12em; font-size: 12px; margin: 0 0 8px; }

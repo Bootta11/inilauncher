@@ -72,7 +72,7 @@ Tour: one block per group in site/_data/features.yml. Each item is a tab with a 
         <h3 class="group-title reveal" id="g{{ g }}-h">{{ group.title }}</h3>
         <div class="tabs reveal" role="tablist" aria-label="{{ group.title }}" style="--i:1">
           {% for f in group.items %}
-          <button class="tab" type="button" role="tab" id="g{{ g }}-t{{ forloop.index }}" aria-controls="g{{ g }}-s{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false" tabindex="-1{% endif %}"><b>{{ f.title }}</b><span>{{ f.text }}</span><em class="bar"><i></i></em></button>
+          <button class="tab" type="button" role="tab" id="g{{ g }}-t{{ forloop.index }}" aria-controls="g{{ g }}-s{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false" tabindex="-1{% endif %}"{% if f.cycle %} style="--dwell: {{ f.cycle.size | times: 1.5 }}s"{% endif %}><b>{{ f.title }}</b><span>{{ f.text }}</span><em class="bar"><i></i></em></button>
           {% endfor %}
         </div>
         <p class="active-text" aria-hidden="true">{{ group.items.first.text }}</p>
@@ -88,10 +88,22 @@ Tour: one block per group in site/_data/features.yml. Each item is a tab with a 
         {% if f.single %}{% assign light = f.shot | append: '-dark' %}{% else %}{% assign light = f.shot | append: '-light' %}{% endif %}
         {% if forloop.first %}{% assign src = 'src' %}{% else %}{% assign src = 'data-src' %}{% endif %}
         <figure class="slide{% if forloop.first %} on{% endif %}" role="tabpanel" id="g{{ g }}-s{{ forloop.index }}" aria-labelledby="g{{ g }}-t{{ forloop.index }}"{% unless forloop.first %} aria-hidden="true"{% endunless %}>
+          {% if f.cycle %}
+          <div class="frame cycle" role="img" aria-label="{{ f.alt }}">
+            {% for c in f.cycle %}
+            <div class="cyc{% if forloop.first %} on{% endif %}" data-label="{{ c.label }}">
+              <img class="shot-dark" {{ src }}="/assets/shots/features/{{ f.shot }}-{{ c.s }}-dark.webp" alt=""{% if g > 1 %} loading="lazy"{% endif %}>
+              <img class="shot-light" {{ src }}="/assets/shots/features/{{ f.shot }}-{{ c.s }}-light.webp" alt=""{% if g > 1 %} loading="lazy"{% endif %}>
+            </div>
+            {% endfor %}
+            <span class="cyc-label" aria-hidden="true">{{ f.cycle.first.label }}</span>
+          </div>
+          {% else %}
           <div class="frame{% if f.fit == 'contain' %} contain{% endif %}">
             <img class="shot-dark" {{ src }}="/assets/shots/features/{{ f.shot }}-dark.webp" alt="{{ f.alt }}"{% if g > 1 %} loading="lazy"{% endif %}>
             <img class="shot-light" {{ src }}="/assets/shots/features/{{ light }}.webp" alt=""{% if g > 1 %} loading="lazy"{% endif %}>
           </div>
+          {% endif %}
         </figure>
         {% endfor %}
       </div>

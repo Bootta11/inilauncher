@@ -22,7 +22,10 @@ developer docs in `docs/` stay out of it.
   nothing moves: `<html>` gets the `anim` class only without it, and every animation is scoped to that class.
 - **Feature tour:** `site/_data/features.yml`. Each group is one block of the tour, its items are the tabs. Each item
   names a `shot`: `site/assets/shots/features/<shot>-dark.webp` and `-light.webp` (`single: true` uses one picture for
-  both, `fit: contain` for pictures that aren't a whole screen). `more` is the "Also here" list. Keep item texts to one
+  both, `fit: contain` for pictures that aren't a whole screen). An item with `cycle` (a list of `s` + `label`) shows
+  `<shot>-<s>-dark|light.webp` one after another in the phone, each with its label in a chip, every 1.5 s while it's on
+  screen; a tap shows the next one, and with reduced motion only tapping does. Its tab stays selected long enough for
+  one round. Quote `s` values YAML reads as true/false, like `"off"`. `more` is the "Also here" list. Keep item texts to one
   or two lines; on phones only the titles show as tabs, with the selected text under them.
 - **Download buttons:** set `play_url` (and optionally `apk_url`) in `site/_config.yml`. A button shows only when it
   has a link; until then the page offers the source code.
@@ -31,9 +34,9 @@ developer docs in `docs/` stay out of it.
   on, made-up contacts and calendar events, and text messages sent with `adb emu sms send`. Nothing comes from a personal
   phone. Convert with `cwebp -q 78 -resize 720 0 in.png -o out.webp`.
   To compare several looks in one picture, take one shot per look with only that setting changed and combine them
-  with `scripts/split-shot.py` (it writes the 720 px WebP itself). The icons picture puts the same slice of the demo
-  home screen side by side, one per icon style (`off system mono gray letter letter_color letter_outline`):
-  `--columns 40,880,250,1560` on the 1080 × 2400 emulator, with `--line 20,30,40,90` for the light one.
+  with `scripts/split-shot.py` (it writes the 720 px WebP itself), or show them one after another with `cycle`. The
+  icons item cycles through the demo home screen in each icon style (`icons-<style>-dark|light.webp`: `off system mono
+  gray letter letter-color letter-outline`), each a whole emulator shot with only the icon style changed.
 - **Privacy policy:** keep `site/privacy.md` in step with [Permissions & privacy](permissions.md) whenever a feature
   changes what it needs or sends, and update its date.
 - **Preview locally:** `scripts/site.sh`, then open http://inilauncher-site.localhost:4000 (`SITE_PORT` for another
