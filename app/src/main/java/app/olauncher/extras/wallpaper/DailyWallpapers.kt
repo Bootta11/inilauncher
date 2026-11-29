@@ -11,7 +11,6 @@ import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
 import app.olauncher.R
 import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
@@ -113,14 +112,29 @@ object DailyWallpapers {
         else getBitmapFromURL(ref, width, height)
 
     /** Decodes [uri] no smaller than [width]×[height] (or its own size), so big photos don't fill the memory. */
+    /** A saved picture, decoded at about [width] × [height] or more (never shrunk below it). Call it off the main thread. */
+    fun decodeFileScaled(file: File, width: Int, height: Int): Bitmap? {
+        if (!file.isFile) return null
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.path, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sampleSize(bounds, width, height) })
+    }
+
+    /** The largest power-of-two step down that still covers [width] × [height]. */
+    private fun sampleSize(bounds: BitmapFactory.Options, width: Int, height: Int): Int {
+        var sample = 1
+        while (bounds.outWidth / (sample * 2) >= width && bounds.outHeight / (sample * 2) >= height) sample *= 2
+        return sample
+    }
+
     suspend fun decodeUriScaled(context: Context, uri: Uri, width: Int, height: Int): Bitmap? = withContext(Dispatchers.IO) {
         try {
             val resolver = context.contentResolver
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
             if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@withContext null
-            var sample = 1
-            while (bounds.outWidth / (sample * 2) >= width && bounds.outHeight / (sample * 2) >= height) sample *= 2
+            val sample = sampleSize(bounds, width, height)
             resolver.openInputStream(uri)?.use {
                 BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
             }
@@ -161,7 +175,7 @@ object DailyWallpapers {
 
     /** Upstream's wallpaper worker (every 4 h). Folders don't need a network; the list does. */
     fun scheduleWorker(context: Context) {
-        if (Showcase.inProcess) return
+        val work = Showcase.work(context) ?: return
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(if (usesFolders(context)) NetworkType.NOT_REQUIRED else NetworkType.CONNECTED)
             .build()
@@ -169,8 +183,7 @@ object DailyWallpapers {
             .setBackoffCriteria(BackoffPolicy.LINEAR, 1, TimeUnit.HOURS)
             .setConstraints(constraints)
             .build()
-        WorkManager.getInstance(context.applicationContext)
-            .enqueueUniquePeriodicWork(Constants.WALLPAPER_WORKER_NAME, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, request)
+        work.enqueueUniquePeriodicWork(Constants.WALLPAPER_WORKER_NAME, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, request)
     }
 
     fun setSource(context: Context, folders: Boolean) {

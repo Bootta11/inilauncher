@@ -142,6 +142,15 @@ the wallpaper, changing the default launcher, update checks, prompts, the widget
 sections. The process ends when the showcase closes, so in everyday use it doesn't exist. The launcher's own
 process only checks one boolean (`Showcase.inProcess`).
 
+The showcase shares the launcher's code, so a new feature needs no second copy for it. Two rules keep it that way,
+both checked by `ShowcaseTest`:
+
+- **What's off there** is declared on the setting itself in `ConfigSchema`: `showcase = false` (e.g. note,
+  events, notifications, the status bar). `ShowcaseSetup.prepare` copies the phone's look and settings, then writes
+  every setting's showcase value. A setting that needs a permission must declare one.
+- **Effects outside the app** go through one gate each: `Showcase.work(context)` for WorkManager (null in the
+  showcase) and `Showcase.mayChangeWallpaper` before opening `WallpaperManager`.
+
 ## For a future style gallery
 
 The format is meant to be shared on a page where people list their styles. A server accepting uploads should:

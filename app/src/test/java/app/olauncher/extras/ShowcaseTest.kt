@@ -1,6 +1,8 @@
 package app.olauncher.extras
 
 import app.olauncher.extras.config.ConfigBundle
+import app.olauncher.extras.config.ConfigSchema
+import app.olauncher.extras.config.Requirement
 import app.olauncher.extras.config.HomeEntry
 import app.olauncher.extras.config.JsonGuard
 import app.olauncher.extras.config.SchemaError
@@ -19,6 +21,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -151,5 +154,45 @@ class ShowcaseTest {
         assertEquals("showcase.app.olauncher", Showcase.prefsName("app.olauncher"))
         assertEquals("showcase.app.olauncher", Showcase.prefsName("showcase.app.olauncher"))
         assertFalse(Showcase.inProcess) // unit tests (and the launcher) are never the showcase
+    }
+
+    @Test
+    fun everySettingThatNeedsAPermissionIsOffOnTheShowcase() {
+        // A permission means personal data (calendar, notifications, contacts, usage): never on showcase screens
+        val missing = ConfigSchema.settings.filter { it.requires != Requirement.NONE && it.showcase == null }.map { it.key }
+        assertEquals("settings needing a permission without a showcase value in ConfigSchema", emptyList<String>(), missing)
+    }
+
+    @Test
+    fun showcaseTurnsOffWhatShowsPersonalData() {
+        val off = ConfigSchema.settings.filter { it.showcase == false }.map { it.key }.toSet()
+        assertEquals(setOf("statusBar", "keyboard.autoShow", "note.enabled", "events.enabled", "widgets.enabled",
+            "notifications.enabled", "media.enabled", "sublist.auto", "search.contacts", "suggested.enabled", "sortByUsage"), off)
+    }
+
+    /** The app's Kotlin sources (unit tests run in the app module's folder). */
+    private fun sources(): List<File> {
+        val root = File("src/main/java").takeIf { it.isDirectory } ?: File("app/src/main/java")
+        assertTrue("sources not found from ${File(".").absolutePath}", root.isDirectory)
+        return root.walkTopDown().filter { it.isFile && (it.extension == "kt" || it.extension == "java") }.toList()
+    }
+
+    @Test
+    fun allWorkGoesThroughTheShowcaseGate() {
+        // WorkManager's queue is shared with the showcase process: only Showcase.work may open it
+        val offenders = sources().filter { it.name != "Showcase.kt" && "WorkManager.getInstance(" in it.readText() }.map { it.name }
+        assertEquals("use Showcase.work(context) instead of WorkManager.getInstance", emptyList<String>(), offenders)
+    }
+
+    @Test
+    fun everyWallpaperChangeChecksTheShowcase() {
+        // Each place that opens WallpaperManager checks Showcase.mayChangeWallpaper first
+        val offenders = sources().mapNotNull { file ->
+            val text = file.readText()
+            val opens = Regex("""WallpaperManager\.getInstance\(""").findAll(text).count()
+            val checks = Regex("""Showcase\.mayChangeWallpaper""").findAll(text).count()
+            if (opens > checks) "${file.name}: $opens WallpaperManager, $checks checks" else null
+        }
+        assertEquals(emptyList<String>(), offenders)
     }
 }

@@ -31,6 +31,14 @@ object ShowcaseSetup {
     private const val PREPARED = "showcase_prepared"
     /** In the showcase's extras file: the entries its app list shows ("package/activity"), one per line. */
     private const val DRAWER = "showcase_drawer"
+    /**
+     * Upstream's first-run and prompt flags (data/Prefs.kt), set so no message covers the screens.
+     * The daily wallpaper is off: the showcase draws its own background and never sets the wallpaper.
+     */
+    private val UPSTREAM_FLAGS = listOf(
+        "DAILY_WALLPAPER" to false, "FIRST_OPEN" to false, "FIRST_SETTINGS_OPEN" to false, "FIRST_HIDE" to false,
+        "KEYBOARD_MESSAGE" to true, "WALLPAPER_MSG_SHOWN" to true, "ABOUT_CLICKED" to true, "HIDE_SET_DEFAULT_LAUNCHER" to true,
+    )
 
     /**
      * The showcase's files, opened from the launcher's process. The showcase process writes them
@@ -71,26 +79,13 @@ object ShowcaseSetup {
         val device = LauncherConfig.PhoneDevice(app)
         ConfigLayout.apply(ConfigLayout.resolve(layout(choice), device, mutableListOf<Skip>()), edits, device)
 
-        // Nothing that shows personal data, and none of upstream's first-run messages
-        for (key in listOf(
-            ExtrasKeys.NOTE_ENABLED, ExtrasKeys.EVENTS_ENABLED, ExtrasKeys.WIDGETS_ENABLED, ExtrasKeys.NOTIFICATIONS_ENABLED,
-            ExtrasKeys.MEDIA_ENABLED, ExtrasKeys.SUBLIST_AUTO, ExtrasKeys.SUGGESTED_APPS, ExtrasKeys.SORT_BY_USAGE,
-            ExtrasKeys.SEARCH_CONTACTS,
-        )) ex.putBoolean(key, false)
+        // Nothing that shows personal data: each setting declares its showcase value in ConfigSchema
+        ConfigSchema.settings.forEach { it.writeShowcase(edits) }
         ex.putBoolean(ExtrasKeys.ASKED_POST_NOTIFICATIONS, true)
         ex.putBoolean(PREPARED, true)
         ex.putString(DRAWER, choice.drawer.joinToString("\n") { drawerKey(it.packageName, it.activityClassName) })
-        // The status bar would show notification icons in a screenshot; the keyboard would cover the app list
-        up.putBoolean("STATUS_BAR", false)
-        up.putBoolean("AUTO_SHOW_KEYBOARD", false)
-        up.putBoolean("DAILY_WALLPAPER", false)
-        up.putBoolean("FIRST_OPEN", false)
-        up.putBoolean("FIRST_SETTINGS_OPEN", false)
-        up.putBoolean("FIRST_HIDE", false)
-        up.putBoolean("KEYBOARD_MESSAGE", true)
-        up.putBoolean("WALLPAPER_MSG_SHOWN", true)
-        up.putBoolean("ABOUT_CLICKED", true)
-        up.putBoolean("HIDE_SET_DEFAULT_LAUNCHER", true)
+        // None of upstream's first-run messages or prompts (state, not settings, so not in the schema)
+        UPSTREAM_FLAGS.forEach { (key, value) -> up.putBoolean(key, value) }
         up.putString("USER_STATE", "REVIEW")
         val now = System.currentTimeMillis()
         up.putLong("FIRST_OPEN_TIME", now)

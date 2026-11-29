@@ -2,7 +2,6 @@ package app.olauncher.extras.showcase
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.Matrix
@@ -67,15 +66,7 @@ object ShowcaseBackground {
         false
     }
 
-    private fun decode(file: File, width: Int, height: Int): Bitmap? {
-        if (!file.isFile) return null
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeFile(file.path, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-        var sample = 1
-        while (bounds.outWidth / (sample * 2) >= width && bounds.outHeight / (sample * 2) >= height) sample *= 2
-        return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
-    }
+    private fun decode(file: File, width: Int, height: Int) = DailyWallpapers.decodeFileScaled(file, width, height)
 
     private fun prune(context: Context) {
         ShowcaseSetup.dir(context).listFiles { f -> f.name.startsWith("wp-") }

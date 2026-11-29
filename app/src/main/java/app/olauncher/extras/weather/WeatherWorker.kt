@@ -6,7 +6,6 @@ import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import java.util.concurrent.TimeUnit
 
@@ -24,16 +23,15 @@ class WeatherWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         private const val NAME = "inilauncher_weather"
 
         fun schedule(context: Context) {
-            if (app.olauncher.extras.showcase.Showcase.inProcess) return // the showcase never schedules work
+            val work = app.olauncher.extras.showcase.Showcase.work(context) ?: return // the showcase never schedules work
             val request = PeriodicWorkRequestBuilder<WeatherWorker>(1, TimeUnit.HOURS)
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .build()
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
+            work.enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
         }
 
         fun cancel(context: Context) {
-            if (app.olauncher.extras.showcase.Showcase.inProcess) return
-            WorkManager.getInstance(context).cancelUniqueWork(NAME)
+            app.olauncher.extras.showcase.Showcase.work(context)?.cancelUniqueWork(NAME)
         }
     }
 }

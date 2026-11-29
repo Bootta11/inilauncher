@@ -34,7 +34,9 @@ class Edits(val upstream: KeyEdits, val extras: KeyEdits)
 /**
  * One exportable setting: a stable public [key], its [part], its [type] (the limits), where it lives
  * ([read]/[write]), and what turning it on needs. [online]: it sends something off the phone, so the
- * import preview points it out.
+ * import preview points it out. [showcase]: the value the showcase screens always use, for a setting that
+ * would show personal data there (null: the phone's own value is copied). Settings that need a permission
+ * must declare one (ShowcaseTest).
  */
 class Setting<T : Any>(
     val key: String,
@@ -45,12 +47,16 @@ class Setting<T : Any>(
     val online: Boolean = false,
     val read: (Store) -> T,
     val write: (Edits, T) -> Unit,
+    val showcase: T? = null,
 ) {
     /** True when [value] switches something on that needs [requires]. */
     fun turnsOn(value: Any) = requires != Requirement.NONE && value == true
 
     @Suppress("UNCHECKED_CAST")
     fun writeAny(edits: Edits, value: Any) = write(edits, value as T)
+
+    /** Writes the [showcase] value, if this setting has one; true when it did. */
+    fun writeShowcase(edits: Edits): Boolean = showcase?.let { write(edits, it); true } ?: false
 }
 
 /**
@@ -88,12 +94,15 @@ object ConfigSchema {
     const val ICON_PACK_PREFIX = "pack:"
     private val ICONS_PATTERN = "^(${ICON_STYLES.keys.joinToString("|")}|pack:" + S.PACKAGE_PATTERN.removePrefix("^").removeSuffix("$") + ")$"
 
-    private fun upBool(key: String, part: Part, internal: String, default: Boolean) =
-        Setting(key, part, S.bool(), listOf(internal), read = { it.upstream.bool(internal, default) }, write = { e, v -> e.upstream.putBool(internal, v) })
+    private fun upBool(key: String, part: Part, internal: String, default: Boolean, showcase: Boolean? = null) =
+        Setting(key, part, S.bool(), listOf(internal), read = { it.upstream.bool(internal, default) }, write = { e, v -> e.upstream.putBool(internal, v) },
+            showcase = showcase)
 
-    private fun exBool(key: String, part: Part, internal: String, requires: Requirement = Requirement.NONE, inverted: Boolean = false, online: Boolean = false) =
+    private fun exBool(key: String, part: Part, internal: String, requires: Requirement = Requirement.NONE, inverted: Boolean = false, online: Boolean = false,
+                       showcase: Boolean? = null) =
         Setting(key, part, S.bool(), listOf(internal), requires, online,
-            read = { it.extras.bool(internal, false) != inverted }, write = { e, v -> e.extras.putBool(internal, v != inverted) })
+            read = { it.extras.bool(internal, false) != inverted }, write = { e, v -> e.extras.putBool(internal, v != inverted) },
+            showcase = showcase)
 
     /** A choice stored as an extras string; [values] maps public value → stored value ("" = unset). */
     private fun exChoice(key: String, part: Part, internal: String, values: Map<String, String>) =
@@ -124,7 +133,7 @@ object ConfigSchema {
         Setting("dateTime", Part.LOOK, S.choice("on", "off", "date"), listOf(DATE_TIME_VISIBILITY),
             read = { when (it.upstream.int(DATE_TIME_VISIBILITY, 1)) { 0 -> "off"; 2 -> "date"; else -> "on" } },
             write = { e, v -> e.upstream.putInt(DATE_TIME_VISIBILITY, when (v) { "off" -> 0; "date" -> 2; else -> 1 }) }),
-        upBool("statusBar", Part.LOOK, STATUS_BAR, false),
+        upBool("statusBar", Part.LOOK, STATUS_BAR, false, showcase = false),
         Setting("appIcons", Part.LOOK, S.text(270, ICONS_PATTERN), listOf(ExtrasKeys.ICONS),
             read = { s ->
                 val v = s.extras.string(ExtrasKeys.ICONS).orEmpty()
@@ -139,22 +148,22 @@ object ConfigSchema {
         exChoice("notifications.dotStyle", Part.LOOK, ExtrasKeys.NOTIFICATION_DOT_STYLE, linkedMapOf("dot" to "", "count" to "count")),
 
         // Settings
-        upBool("keyboard.autoShow", Part.SETTINGS, AUTO_SHOW_KEYBOARD, true),
+        upBool("keyboard.autoShow", Part.SETTINGS, AUTO_SHOW_KEYBOARD, true, showcase = false),
         upBool("gestures.swipeLeft", Part.SETTINGS, SWIPE_LEFT_ENABLED, true),
         upBool("gestures.swipeRight", Part.SETTINGS, SWIPE_RIGHT_ENABLED, true),
-        exBool("note.enabled", Part.SETTINGS, ExtrasKeys.NOTE_ENABLED),
+        exBool("note.enabled", Part.SETTINGS, ExtrasKeys.NOTE_ENABLED, showcase = false),
         exBool("weather.fahrenheit", Part.SETTINGS, ExtrasKeys.WEATHER_FAHRENHEIT),
-        exBool("events.enabled", Part.SETTINGS, ExtrasKeys.EVENTS_ENABLED, Requirement.CALENDAR),
-        exBool("widgets.enabled", Part.SETTINGS, ExtrasKeys.WIDGETS_ENABLED),
-        exBool("notifications.enabled", Part.SETTINGS, ExtrasKeys.NOTIFICATIONS_ENABLED, Requirement.NOTIFICATION_ACCESS),
+        exBool("events.enabled", Part.SETTINGS, ExtrasKeys.EVENTS_ENABLED, Requirement.CALENDAR, showcase = false),
+        exBool("widgets.enabled", Part.SETTINGS, ExtrasKeys.WIDGETS_ENABLED, showcase = false),
+        exBool("notifications.enabled", Part.SETTINGS, ExtrasKeys.NOTIFICATIONS_ENABLED, Requirement.NOTIFICATION_ACCESS, showcase = false),
         exBool("notifications.line", Part.SETTINGS, ExtrasKeys.NOTIFICATIONS_NO_LINE, inverted = true),
         exBool("notifications.dots", Part.SETTINGS, ExtrasKeys.NOTIFICATIONS_NO_DOTS, inverted = true),
         exBool("notifications.folders", Part.SETTINGS, ExtrasKeys.NOTIFICATION_DOTS_FOLDERS),
-        exBool("media.enabled", Part.SETTINGS, ExtrasKeys.MEDIA_ENABLED, Requirement.NOTIFICATION_ACCESS),
+        exBool("media.enabled", Part.SETTINGS, ExtrasKeys.MEDIA_ENABLED, Requirement.NOTIFICATION_ACCESS, showcase = false),
         exBool("sublist.enabled", Part.SETTINGS, ExtrasKeys.SUBLIST_ENABLED),
         exBool("sublist.free", Part.SETTINGS, ExtrasKeys.SUBLIST_FREE),
-        exBool("sublist.auto", Part.SETTINGS, ExtrasKeys.SUBLIST_AUTO, Requirement.USAGE_ACCESS),
-        exBool("search.contacts", Part.SETTINGS, ExtrasKeys.SEARCH_CONTACTS, Requirement.CONTACTS),
+        exBool("sublist.auto", Part.SETTINGS, ExtrasKeys.SUBLIST_AUTO, Requirement.USAGE_ACCESS, showcase = false),
+        exBool("search.contacts", Part.SETTINGS, ExtrasKeys.SEARCH_CONTACTS, Requirement.CONTACTS, showcase = false),
         exBool("search.calculator", Part.SETTINGS, ExtrasKeys.SEARCH_CALCULATOR),
         exBool("search.web", Part.SETTINGS, ExtrasKeys.SEARCH_WEB, online = true),
         exBool("search.shortcuts", Part.SETTINGS, ExtrasKeys.SEARCH_SHORTCUTS),
@@ -163,8 +172,8 @@ object ConfigSchema {
         exBool("az.enabled", Part.SETTINGS, ExtrasKeys.AZ_SCROLLER),
         exChoice("az.side", Part.SETTINGS, ExtrasKeys.AZ_SIDE, linkedMapOf("auto" to "", "left" to "left", "right" to "right")),
         exChoice("az.height", Part.SETTINGS, ExtrasKeys.AZ_HEIGHT, linkedMapOf("full" to "", "thumb" to "thumb")),
-        exBool("suggested.enabled", Part.SETTINGS, ExtrasKeys.SUGGESTED_APPS, Requirement.USAGE_ACCESS),
-        exBool("sortByUsage", Part.SETTINGS, ExtrasKeys.SORT_BY_USAGE, Requirement.USAGE_ACCESS),
+        exBool("suggested.enabled", Part.SETTINGS, ExtrasKeys.SUGGESTED_APPS, Requirement.USAGE_ACCESS, showcase = false),
+        exBool("sortByUsage", Part.SETTINGS, ExtrasKeys.SORT_BY_USAGE, Requirement.USAGE_ACCESS, showcase = false),
     )
 
     val byKey: Map<String, Setting<*>> = settings.associateBy { it.key }

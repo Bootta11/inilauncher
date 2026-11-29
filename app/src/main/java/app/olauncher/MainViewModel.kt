@@ -16,7 +16,6 @@ import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
 import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
@@ -426,13 +425,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setWallpaperWorker() {
-        if (app.olauncher.extras.showcase.Showcase.inProcess) return // Inilauncher: the showcase never touches the wallpaper or WorkManager
         app.olauncher.extras.wallpaper.DailyWallpapers.scheduleWorker(appContext) // Inilauncher: no network needed for photo folders
     }
 
     fun cancelWallpaperWorker() {
-        if (app.olauncher.extras.showcase.Showcase.inProcess) return // Inilauncher
-        WorkManager.getInstance(appContext).cancelUniqueWork(Constants.WALLPAPER_WORKER_NAME)
+        val work = app.olauncher.extras.showcase.Showcase.work(appContext) ?: return // Inilauncher: not in the showcase
+        work.cancelUniqueWork(Constants.WALLPAPER_WORKER_NAME)
         prefs.dailyWallpaperUrl = ""
         prefs.dailyWallpaper = false
     }
