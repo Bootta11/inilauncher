@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.1.10",
+    "intro": "Your wallpaper now shows through Settings in the light theme too.",
+    "features": [
+      {
+        "title": "See your wallpaper in Settings",
+        "text": "In the light theme, Settings used to cover your wallpaper with an almost solid white layer. Now the layer is light, so your wallpaper stays in view and the text is still easy to read.",
+        "image": "settings-wallpaper.webp",
+        "imageLight": "settings-wallpaper-light.webp"
+      }
+    ]
+  },
+  {
     "version": "0.1.9",
     "intro": "Two small things in Settings that arrived without notes, and Inilauncher now has its own website at inilauncher.bootta.dev.",
     "features": [
@@ -45,27 +57,19 @@
     "features": [
       {
         "title": "Back up and share your setup",
-        "text": "Settings → Extras → Backup & sharing: save your look and settings to a file, share it, or import one. You see every change first and can undo it.",
-        "image": "backup-export.webp",
-        "imageLight": "backup-export-light.webp"
+        "text": "Settings → Extras → Backup & sharing: save your look and settings to a file, share it, or import one. You see every change first and can undo it."
       },
       {
         "title": "Search settings",
-        "text": "Type in the box at the top of Settings to find any setting, on Settings or Extras. Tap a result to jump straight to it.",
-        "image": "settings-search.webp",
-        "imageLight": "settings-search-light.webp"
+        "text": "Type in the box at the top of Settings to find any setting, on Settings or Extras. Tap a result to jump straight to it."
       },
       {
         "title": "Free placement in the sub list",
-        "text": "Long-press ⋯ and turn on Free placement: drop apps in any spot, leave gaps, or drop one app on another to swap them.",
-        "image": "sublist-free.webp",
-        "imageLight": "sublist-free-light.webp"
+        "text": "Long-press ⋯ and turn on Free placement: drop apps in any spot, leave gaps, or drop one app on another to swap them."
       },
       {
         "title": "Check for updates",
-        "text": "At the bottom of Settings. New versions also show a card on the home screen. Tap Update and it installs itself.",
-        "image": "check-updates.webp",
-        "imageLight": "check-updates-light.webp"
+        "text": "At the bottom of Settings. New versions also show a card on the home screen. Tap Update and it installs itself."
       }
     ]
   }

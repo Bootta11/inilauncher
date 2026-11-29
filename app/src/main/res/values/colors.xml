@@ -24,6 +24,7 @@
     <color name="blackInverse">#FFFFFF</color>
     <color name="blackInverseTrans10">#1AFFFFFF</color>
     <color name="blackInverseTrans25">#40FFFFFF</color>
+    <color name="blackInverseTrans35">#59FFFFFF</color>
     <color name="blackInverseTrans50">#80FFFFFF</color>
     <color name="blackInverseTrans80">#CCFFFFFF</color>
     <color name="blackInverseTrans90">#E6FFFFFF</color>
