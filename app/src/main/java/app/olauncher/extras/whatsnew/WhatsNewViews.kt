@@ -5,6 +5,7 @@ import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import androidx.appcompat.widget.AppCompatImageView
@@ -52,23 +53,49 @@ class ScreenshotView @JvmOverloads constructor(context: Context, attrs: Attribut
 
 /**
  * Holds the page pager and makes it as tall as the tallest page (pages can't wrap their own height
- * in a ViewPager2), so swiping never resizes the dialog. [tallest] measures the pages at a width.
+ * in a ViewPager2), so swiping never resizes the dialog. It leaves room for the views below it (dots,
+ * buttons), so on a short screen they stay whole. [tallest] measures the pages at a width and gets
+ * the most height they may take, so it can shrink the screenshots to fit.
  */
 class TallestPageFrame @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : FrameLayout(context, attrs) {
 
-    var tallest: ((width: Int) -> Int)? = null
+    var tallest: ((width: Int, limit: Int) -> Int)? = null
     private var cachedWidth = -1
+    private var cachedLimit = -1
     private var cachedHeight = 0
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val measure = tallest ?: return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-        if (width != cachedWidth) {
+        val vertical = paddingTop + paddingBottom
+        val limit = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE
+        else (MeasureSpec.getSize(heightMeasureSpec) - spaceBelow(width) - vertical).coerceAtLeast(0)
+        if (width != cachedWidth || limit != cachedLimit) {
             cachedWidth = width
-            cachedHeight = measure(width - paddingLeft - paddingRight) + paddingTop + paddingBottom
+            cachedLimit = limit
+            cachedHeight = measure(width - paddingLeft - paddingRight, limit).coerceAtMost(limit) + vertical
         }
         val exactW = MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY)
         val exactH = MeasureSpec.makeMeasureSpec(cachedHeight, MeasureSpec.EXACTLY)
         super.onMeasure(exactW, exactH)
+    }
+
+    /** Height the visible views after this one in its parent take, margins included. */
+    private fun spaceBelow(width: Int): Int {
+        val parent = parent as? ViewGroup ?: return 0
+        val own = layoutParams as? MarginLayoutParams
+        val parentWidth = width + (own?.marginStart ?: 0) + (own?.marginEnd ?: 0)
+        var sum = 0
+        for (i in parent.indexOfChild(this) + 1 until parent.childCount) {
+            val child = parent.getChildAt(i)
+            if (child.visibility == View.GONE) continue
+            child.measure(
+                MeasureSpec.makeMeasureSpec(parentWidth, MeasureSpec.AT_MOST),
+                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
+            )
+            val lp = child.layoutParams as? MarginLayoutParams
+            sum += child.measuredHeight + (lp?.topMargin ?: 0) + (lp?.bottomMargin ?: 0)
+        }
+        return sum
     }
 }

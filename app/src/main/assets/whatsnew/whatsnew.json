@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.1.11",
+    "intro": "Two small fixes: pinned apps are easy to spot again, and What's new always fits on the screen.",
+    "features": [
+      {
+        "title": "A pin you can see",
+        "text": "Apps you pin in the most-used row get a clear badge on their icon: black with a white pin in the light theme, white in the dark theme.",
+        "image": "pin-badge.webp",
+        "imageLight": "pin-badge-light.webp"
+      },
+      {
+        "title": "What's new fits on the screen",
+        "text": "With several versions of notes, the pages could push the buttons off the bottom, cutting off Done. The pictures now shrink to fit, so Skip, Next and Done are always whole."
+      }
+    ]
+  },
+  {
     "version": "0.1.10",
     "intro": "Your wallpaper now shows through Settings in the light theme too.",
     "features": [
@@ -33,21 +49,15 @@
     "features": [
       {
         "title": "Screenshots of your look",
-        "text": "Export configuration now adds pictures of your home screen, sub list, a folder and the app list, all in one .zip. Import takes the .zip too.",
-        "image": "showcase-export.webp",
-        "imageLight": "showcase-export-light.webp"
+        "text": "Export configuration now adds pictures of your home screen, sub list, a folder and the app list, all in one .zip. Import takes the .zip too."
       },
       {
         "title": "Showcase screens",
-        "text": "Extras → Backup & sharing → Showcase screens: choose the stand-in apps and the background. Open showcase to look around or take your own screenshots without anything personal.",
-        "image": "showcase-screens.webp",
-        "imageLight": "showcase-screens-light.webp"
+        "text": "Extras → Backup & sharing → Showcase screens: choose the stand-in apps and the background. Open showcase to look around or take your own screenshots without anything personal."
       },
       {
         "title": "Feedback",
-        "text": "Settings → Feedback: report a bug or suggest a feature. It opens a ready-made form, and nothing is sent until you send it.",
-        "image": "feedback.webp",
-        "imageLight": "feedback-light.webp"
+        "text": "Settings → Feedback: report a bug or suggest a feature. It opens a ready-made form, and nothing is sent until you send it."
       }
     ]
   },

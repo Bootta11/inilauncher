@@ -56,15 +56,25 @@ object WhatsNewDialog {
             offscreenPageLimit = 1 // the next page is ready before it slides in
         }
         b.whatsNewPages.addView(pager, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        b.whatsNewPages.tallest = { width ->
+        b.whatsNewPages.tallest = { width, limit ->
             val spec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY)
             val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-            pages.maxOf { page ->
-                val probe = ExtrasWhatsNewPageBinding.inflate(LayoutInflater.from(context), b.whatsNewPages, false)
-                adapter.bind(probe, page, loadImage = false)
-                probe.root.measure(spec, free)
-                probe.root.measuredHeight
+            fun tallestAt(imageCap: Int): Int {
+                adapter.maxImage = imageCap
+                return pages.maxOf { page ->
+                    val probe = ExtrasWhatsNewPageBinding.inflate(LayoutInflater.from(context), b.whatsNewPages, false)
+                    adapter.bind(probe, page, loadImage = false)
+                    probe.root.measure(spec, free)
+                    probe.root.measuredHeight
+                }
             }
+            val before = adapter.maxImage
+            var height = tallestAt(maxImage)
+            // Too tall for the screen (short phone, big font, several releases): smaller screenshots
+            if (height > limit) height = tallestAt((maxImage - (height - limit)).coerceAtLeast(maxImage / 3))
+            // Pages already on screen take the new size (not mid-measure)
+            if (adapter.maxImage != before) pager.post { adapter.notifyDataSetChanged() }
+            height
         }
 
         val dots = pages.map {
@@ -130,7 +140,7 @@ object WhatsNewDialog {
     private class PageAdapter(
         private val pages: List<Page>,
         private val aspects: Map<String, Float>,
-        private val maxImage: Int,
+        var maxImage: Int,
         private val screenWidth: Int,
         private val light: Boolean,
     ) : RecyclerView.Adapter<Holder>() {

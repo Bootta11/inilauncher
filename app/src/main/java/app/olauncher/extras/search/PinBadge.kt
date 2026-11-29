@@ -28,13 +28,18 @@ class PinBadge(
 
     private val density = context.resources.displayMetrics.density
     private val size = if (icon != null) icon.intrinsicWidth else (10 * density).toInt()
-    private val badgeSize = if (icon != null) (17 * density) else (10 * density)
-    private val pin = ContextCompat.getDrawable(context, R.drawable.ic_extras_pin)!!.mutate().apply { setTint(color) }
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = 0xFF202124.toInt() }
+    private val badgeSize = if (icon != null) (20 * density) else (10 * density)
+    // On an icon the badge is drawn in the text colour with the opposite colour inside and around
+    // it (black with a white pin in the light theme), so it stands out from the icon and the wallpaper.
+    // Without an icon the pin sits on the wallpaper like the name, so it takes the text colour.
+    private val inverse = if (ColorUtils.calculateLuminance(color) > 0.5) 0xFF202124.toInt() else 0xFFFFFFFF.toInt()
+    private val pin = ContextCompat.getDrawable(context, R.drawable.ic_extras_pin)!!.mutate()
+        .apply { setTint(if (icon != null) inverse else color) }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        this.color = ColorUtils.setAlphaComponent(color, 200)
+        this.color = inverse
         style = Paint.Style.STROKE
-        strokeWidth = density
+        strokeWidth = 1.5f * density
     }
     private var alpha = 255
     private var animator: ValueAnimator? = null
@@ -73,19 +78,22 @@ class PinBadge(
         val b = bounds
         val half = badgeSize / 2
         val rtl = layoutDirection == LayoutDirection.RTL
-        val cx = if (icon == null) b.exactCenterX() else if (rtl) b.left + half else b.right - half
-        val cy = if (icon == null) b.exactCenterY() else b.top + half
+        // On an icon: centred a little outside its top end corner, so it covers less of the icon
+        val out = if (icon == null) 0f else 3 * density
+        val cx = if (icon == null) b.exactCenterX() else if (rtl) b.left + half - out else b.right - half + out
+        val cy = if (icon == null) b.exactCenterY() else b.top + half - out
         val save = canvas.save()
         val scale = 0.6f + 0.4f * amount
         canvas.scale(scale, scale, cx, cy)
         val a = (amount * alpha).toInt()
         if (icon != null) {
-            fill.alpha = a * 0xE6 / 255
-            ring.alpha = a * 200 / 255
-            canvas.drawCircle(cx, cy, half - density / 2, fill)
-            canvas.drawCircle(cx, cy, half - density / 2, ring)
+            fill.alpha = a
+            ring.alpha = a
+            val r = half - ring.strokeWidth / 2
+            canvas.drawCircle(cx, cy, r, fill)
+            canvas.drawCircle(cx, cy, r, ring)
         }
-        val glyph = (if (icon != null) badgeSize * 0.62f else badgeSize).toInt()
+        val glyph = (if (icon != null) badgeSize * 0.6f else badgeSize).toInt()
         val left = (cx - glyph / 2f).toInt()
         val top = (cy - glyph / 2f).toInt()
         pin.setBounds(left, top, left + glyph, top + glyph)
