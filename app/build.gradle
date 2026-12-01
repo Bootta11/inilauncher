@@ -13,7 +13,7 @@ def loadProperties(String name) {
 def appSigning = loadProperties('app-signing.properties')
 def uploadSigning = loadProperties('keystore.properties')
 
-// CI passes the version from the git tag (vX.Y.Z → -PversionName=X.Y.Z -PversionCode=X*10000+Y*100+Z).
+// CI passes the version from the git tag (vX.Y.Z → -PversionName=X.Y.Z -PversionCode=X*10000+Y*100+Z; Y and Z 0–99).
 def appVersionCode = (project.findProperty('versionCode') ?: '1') as Integer
 def appVersionName = (project.findProperty('versionName') ?: '0.1.0') as String
 

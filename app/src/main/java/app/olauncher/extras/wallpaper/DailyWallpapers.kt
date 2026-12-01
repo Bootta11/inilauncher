@@ -158,7 +158,7 @@ object DailyWallpapers {
             } else {
                 val page = cachedPairs(context)
                     ?.flatMap { listOf(it.light, it.dark) }
-                    ?.firstOrNull { it.url == ref && it.page.startsWith("https://") }?.page
+                    ?.firstOrNull { it.url == ref && it.page.isNotEmpty() }?.page
                 context.openUrl(page ?: ref)
             }
         } catch (e: Exception) {

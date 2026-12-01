@@ -5,6 +5,7 @@ Olauncher's **Daily wallpaper** (Settings → Daily wallpaper) sets a new photo 
 ## Inilauncher list (default)
 
 - The list is [`wallpapers/daily_wallpapers.json`](../wallpapers/daily_wallpapers.json), published as a public gist. The app reads the gist's latest version (`DailyWallpapers.LIST_URL`), so a changed list reaches installed apps within a day, without a new release.
+- The app only accepts images on `images.unsplash.com` and photo pages on `unsplash.com` (`WallpaperList`). Anything else in the list is skipped, so even a changed gist can't point phones at another site.
 - Each entry is a **pair**: a light photo (light theme, or by day with Day & night) and a dark one (dark theme, or at night). The day picks the pair: day number since 1970 modulo the number of pairs, so everyone sees the same pair on the same day and the list can be any length.
 - No photos are in the APK. The app downloads the list about once a day, keeps the last good copy, and downloads the day's photo from Unsplash. With no list yet (first run offline) it uses one built-in pair.
 - Photos are from [Unsplash](https://unsplash.com/license): free to use, credit not required. Settings' daily wallpaper link opens the photo's Unsplash page, which credits the photographer.
@@ -53,3 +54,12 @@ Pick a **Light photos** and a **Dark photos** folder with the system folder pick
 - Only photos directly in a folder count, not ones in subfolders.
 - If one folder is empty or can't be read, the other one is used. If neither works, the Inilauncher list is used.
 - Day & night's own **Day/Night wallpaper** photos still win over both.
+
+## Saving a photo
+
+Extras → Look → **Today's photo → Save** keeps today's list photo at full size (2560 px wide, asked from Unsplash). The row shows only while the daily wallpaper is on and the wallpaper is a list photo; folder photos are already yours.
+
+- Android 10 and later: saved to `Pictures/Inilauncher` through MediaStore, with no storage permission. The file is `unsplash-<photo id>.jpg`, so saving the same photo again says "Already saved".
+- Android 7–9: the system's save dialog asks where to put it.
+- To bring saved photos back as wallpapers, choose `Pictures/Inilauncher` as a light or dark folder under **My folders**.
+- Nothing runs until you tap (`WallpaperSave`).

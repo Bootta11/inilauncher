@@ -1,8 +1,9 @@
 package app.olauncher.extras.wallpaper
 
 import org.json.JSONObject
+import java.net.URI
 
-/** One photo of the daily list: the image, its Unsplash page and the photographer (credit). */
+/** One photo of the daily list: the image, its Unsplash page (empty when none) and the photographer (credit). */
 data class ListPhoto(val url: String, val page: String, val by: String)
 
 data class WallpaperPair(val light: ListPhoto, val dark: ListPhoto)
@@ -10,10 +11,13 @@ data class WallpaperPair(val light: ListPhoto, val dark: ListPhoto)
 /**
  * The daily wallpaper list (`wallpapers/daily_wallpapers.json`, published as a gist, see
  * docs/wallpapers.md). Pure, unit tested.
+ *
+ * Only Unsplash is trusted: an image must be on images.unsplash.com and a page on unsplash.com, so whoever can
+ * edit the list still can't make phones download from (or open) any other site.
  */
 object WallpaperList {
 
-    /** The pairs, or null when [json] isn't a usable list (bad JSON, no pairs, a pair without an https image). */
+    /** The pairs, or null when [json] isn't a usable list (bad JSON, no pairs, a pair without an Unsplash image). */
     fun parse(json: String): List<WallpaperPair>? = try {
         val array = JSONObject(json).getJSONArray("pairs")
         val pairs = (0 until array.length()).mapNotNull { i ->
@@ -29,8 +33,23 @@ object WallpaperList {
 
     private fun photo(json: JSONObject?): ListPhoto? {
         val url = json?.optString("url").orEmpty()
-        if (!url.startsWith("https://")) return null
-        return ListPhoto(url, json!!.optString("page"), json.optString("by"))
+        if (!isHttpsOn(url, IMAGE_HOST)) return null
+        val page = json!!.optString("page").takeIf { isHttpsOn(it, PAGE_HOST) }.orEmpty()
+        return ListPhoto(url, page, json.optString("by"))
+    }
+
+    private const val IMAGE_HOST = "images.unsplash.com"
+    private const val PAGE_HOST = "unsplash.com"
+
+    /** True for an image URL the app may download (and save): https on images.unsplash.com. */
+    fun isListImage(url: String): Boolean = isHttpsOn(url, IMAGE_HOST)
+
+    /** True for an `https` URL on exactly [host], with no user info or other port. */
+    private fun isHttpsOn(url: String, host: String): Boolean = try {
+        val uri = URI(url)
+        uri.scheme == "https" && uri.rawUserInfo == null && uri.port == -1 && uri.host.equals(host, ignoreCase = true)
+    } catch (e: Exception) {
+        false
     }
 
     /** Today's pair: the same for everyone on the same day, and the list may be any length. */

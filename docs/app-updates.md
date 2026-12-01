@@ -25,7 +25,7 @@ Debug builds: `./gradlew assembleDirectDebug` → `app/build/outputs/apk/direct/
 
 Push a tag `vX.Y.Z`. CI's `android` job:
 
-1. takes the version from the tag: `versionName X.Y.Z`, `versionCode X*10000 + Y*100 + Z` (so `v0.1.2` → 102);
+1. takes the version from the tag: `versionName X.Y.Z`, `versionCode X*10000 + Y*100 + Z` (so `v0.1.2` → 102). Y and Z go from 0 to 99 with no leading zeros; CI refuses other tags, so after `v0.1.99` comes `v0.2.0`;
 2. builds the signed direct APK, plus the Play bundle when the upload key secrets are set;
 3. checks the APK's signature and uploads it to Zealot. The changelog is the version's [What's new](#whats-new) entry (intro + feature titles), or the tag's message when there is none (CI warns);
 4. keeps the `.aab` as a workflow artifact, for Google Play.

@@ -8,7 +8,7 @@ permalink: /privacy
 
 # Privacy policy
 
-*Last updated: 28 November 2026*
+*Last updated: 29 November 2026*
 
 Inilauncher is a minimal Android home screen app. This policy explains what it does with your data.
 
@@ -51,7 +51,7 @@ All requests use encrypted HTTPS. None of them include your name, accounts, cont
 | Weather, "Search city" | [Open-Meteo](https://open-meteo.com/en/terms#privacy) (geocoding-api.open-meteo.com) | The city name you type, once |
 | Web search suggestions | [DuckDuckGo](https://duckduckgo.com/privacy) (duckduckgo.com) | What you type in the search box while suggestions are on |
 | Web search | [DuckDuckGo](https://duckduckgo.com/privacy) | Your search, opened in your browser when you choose to search the web |
-| Daily wallpaper | GitHub (gist.githubusercontent.com) and [Unsplash](https://unsplash.com/privacy) (images.unsplash.com) | A request for the wallpaper list and the day's photo |
+| Daily wallpaper | GitHub (gist.githubusercontent.com) and [Unsplash](https://unsplash.com/privacy) (images.unsplash.com) | A request for the wallpaper list and the day's photo, plus a full-size copy when you tap Save (Extras → Look → Today's photo) |
 
 Like any website, these services can see your IP address when your phone contacts them. Their own privacy policies apply to that.
 
@@ -63,7 +63,7 @@ Settings → Feedback opens a GitHub issue form or your email app. They are fill
 
 ## Backups and configuration files
 
-- Android may include Inilauncher's settings in your own device backup (for example to your Google account), depending on your phone's backup settings. That backup is handled by Android and your backup provider, not by Inilauncher.
+- Inilauncher's data is not included in Android device backups (for example to your Google account) or in phone-to-phone transfers. To move your setup to another phone, export a configuration.
 - Exporting a configuration creates a file where you choose. It contains your launcher settings, never permissions. It is shared only if you share it.
 
 ## Children

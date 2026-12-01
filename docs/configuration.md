@@ -2,7 +2,8 @@
 
 Inilauncher can save its setup to a file and load it again, on the same phone or another one: **Settings → Extras… →
 Backup & sharing**. A file is plain JSON. It's checked strictly before anything changes, so files can be shared
-safely.
+safely. It's the only way to move a setup: Android backups and phone-to-phone transfers leave Inilauncher out
+(`allowBackup="false"`), so the hidden-apps list and other private settings never leave the phone that way.
 
 ## Export
 
