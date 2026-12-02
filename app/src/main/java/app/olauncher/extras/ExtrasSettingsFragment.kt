@@ -42,6 +42,10 @@ import kotlinx.coroutines.withContext
 import app.olauncher.extras.wallpaper.DailyWallpapers
 import app.olauncher.helper.showMessageDialog
 import app.olauncher.extras.wallpaper.WallpaperFolders
+import app.olauncher.extras.wallpaper.WallpaperSave
+import app.olauncher.helper.Motion
+import app.olauncher.helper.animateChanges
+import app.olauncher.helper.animationsOn
 import app.olauncher.extras.look.BackgroundBlur
 import app.olauncher.extras.look.FontChoice
 import app.olauncher.extras.privacy.HiddenAppsLock
@@ -115,6 +119,18 @@ class ExtrasSettingsFragment : BaseFragment() {
             if (empty != null) DailyWallpapers.refreshNow(context)
             if (_binding != null) populate()
         }
+    }
+
+    /** "Today's photo → Save" on Android 7–9: the photo and its row, waiting for the system's save dialog. */
+    private var pendingSave: Pair<String, TextView>? = null
+    private val saveWallpaper = registerForActivityResult(ActivityResultContracts.CreateDocument("image/jpeg")) { uri ->
+        ExtrasState.awaitingSystemScreen = false
+        val (url, value) = pendingSave ?: return@registerForActivityResult
+        pendingSave = null
+        if (uri == null) return@registerForActivityResult
+        val context = requireContext().applicationContext
+        swapText(value, getString(R.string.daily_wallpaper_saving))
+        viewLifecycleOwner.lifecycleScope.launch { showSaved(value, WallpaperSave.writeTo(context, url, uri)) }
     }
 
     /** Backup & sharing: the file text waiting for the system's save dialog. */
@@ -341,6 +357,59 @@ class ExtrasSettingsFragment : BaseFragment() {
             folderRow(R.string.daily_wallpaper_dark_folder, dark = true)
         }
         addHint(section, if (folders) R.string.daily_wallpaper_folders_hint else R.string.daily_wallpaper_list_hint)
+        saveTodayRow()
+    }
+
+    /** "Today's photo → Save": only while the wallpaper is a list photo (folder photos are already the user's). */
+    private fun saveTodayRow() {
+        val context = requireContext()
+        val url = WallpaperSave.current(context) ?: return
+        var busy = false
+        addRow(binding.sectionLook, R.string.daily_wallpaper_today, getString(R.string.daily_wallpaper_save)) { value ->
+            if (busy) return@addRow
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                pendingSave = url to value
+                // The save dialog stops the launcher, which would otherwise go home and drop the result
+                ExtrasState.awaitingSystemScreen = true
+                saveWallpaper.launch(WallpaperSave.fileName(url))
+                return@addRow
+            }
+            busy = true
+            swapText(value, getString(R.string.daily_wallpaper_saving))
+            val app = context.applicationContext
+            viewLifecycleOwner.lifecycleScope.launch {
+                showSaved(value, WallpaperSave.saveToGallery(app, url))
+                busy = false
+            }
+        }
+        addHint(binding.sectionLook, R.string.daily_wallpaper_save_hint)
+    }
+
+    private fun showSaved(value: TextView, result: WallpaperSave.Result) {
+        if (_binding == null) return
+        when (result) {
+            WallpaperSave.Result.SAVED -> swapText(value, getString(R.string.daily_wallpaper_saved))
+            WallpaperSave.Result.ALREADY_SAVED -> swapText(value, getString(R.string.daily_wallpaper_already_saved))
+            WallpaperSave.Result.FAILED -> {
+                swapText(value, getString(R.string.daily_wallpaper_save))
+                requireContext().showToast(getString(R.string.daily_wallpaper_save_failed))
+            }
+        }
+    }
+
+    /** Fades a row's value out and back in with the new text; the row resizes smoothly. Instant with animations off. */
+    private fun swapText(value: TextView, text: String) {
+        if (value.text == text) return
+        (value.parent as? ViewGroup)?.animateChanges()
+        if (!value.context.animationsOn()) {
+            value.text = text
+            return
+        }
+        value.animate().cancel()
+        value.animate().alpha(0f).setDuration(Motion.SHORT / 2).setInterpolator(Motion.easing).withEndAction {
+            value.text = text
+            value.animate().alpha(1f).setDuration(Motion.SHORT).setInterpolator(Motion.easing).start()
+        }.start()
     }
 
     private fun folderRow(@StringRes label: Int, dark: Boolean) {

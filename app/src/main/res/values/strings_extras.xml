@@ -374,6 +374,13 @@
     <string name="daily_wallpaper_folder_empty">No photos directly in that folder</string>
     <string name="daily_wallpaper_folder_failed">Couldn\'t open that folder</string>
     <string name="daily_wallpaper_cant_open">Couldn\'t open the wallpaper</string>
+    <string name="daily_wallpaper_today">Today\'s photo</string>
+    <string name="daily_wallpaper_save">Save</string>
+    <string name="daily_wallpaper_saving">Saving…</string>
+    <string name="daily_wallpaper_saved">Saved</string>
+    <string name="daily_wallpaper_already_saved">Already saved</string>
+    <string name="daily_wallpaper_save_failed">Couldn\'t save the photo</string>
+    <string name="daily_wallpaper_save_hint">Like today\'s wallpaper? Save keeps it in your gallery at full size, in Pictures/Inilauncher. Choose that folder under My folders to bring your saved photos back.</string>
     <string name="daily_wallpaper_list_hint">Where the daily wallpaper (Settings → Daily wallpaper) comes from. The Inilauncher list is a set of light and dark Unsplash photos, downloaded once a day; the same pair shows all day. The light photo is used with the light theme or by day, the dark one with the dark theme or at night.</string>
     <string name="daily_wallpaper_folders_hint">A different photo each day from your own folders, no internet needed. Light photos are used with the light theme or by day, dark ones with the dark theme or at night. Only photos directly in the folder count. If one folder is empty, the other is used. Turn the daily wallpaper on in Settings.</string>
     <string name="daynight">Day &amp; night by sun</string>

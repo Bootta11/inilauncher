@@ -112,6 +112,7 @@ object SettingsIndex {
         e(look, R.string.daily_wallpaper_photos, R.string.daily_wallpaper_folders_hint)
         e(look, R.string.daily_wallpaper_light_folder, R.string.daily_wallpaper_folders_hint, fallback = R.string.daily_wallpaper_photos)
         e(look, R.string.daily_wallpaper_dark_folder, R.string.daily_wallpaper_folders_hint, fallback = R.string.daily_wallpaper_photos)
+        e(look, R.string.daily_wallpaper_today, R.string.daily_wallpaper_save_hint, fallback = R.string.daily_wallpaper_photos)
         e(look, R.string.daynight, R.string.daynight_hint)
         e(look, R.string.daynight_times, R.string.daynight_hint, fallback = R.string.daynight)
         e(look, R.string.daynight_day_wallpaper, R.string.daynight_hint, fallback = R.string.daynight)
