@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.1.14",
+    "intro": "Like today's wallpaper? You can now keep it.",
+    "features": [
+      {
+        "title": "Save today's photo",
+        "text": "Extras → Look → Today's photo → Save keeps the day's wallpaper in your gallery at full size, in Pictures/Inilauncher. Choose that folder under My folders to bring your saved photos back.",
+        "image": "save-photo.webp",
+        "imageLight": "save-photo-light.webp"
+      }
+    ]
+  },
+  {
     "version": "0.1.11",
     "intro": "Two small fixes: pinned apps are easy to spot again, and What's new always fits on the screen.",
     "features": [
@@ -33,13 +45,11 @@
     "features": [
       {
         "title": "Your version at a glance",
-        "text": "The bottom of Settings shows which version you have. Hold it to copy it, handy for a bug report.",
-        "image": "settings-version.webp"
+        "text": "The bottom of Settings shows which version you have. Hold it to copy it, handy for a bug report."
       },
       {
         "title": "Privacy policy",
-        "text": "Settings → Privacy opens Inilauncher's privacy policy: what each feature needs, and what, if anything, leaves your phone.",
-        "image": "settings-privacy.webp"
+        "text": "Settings → Privacy opens Inilauncher's privacy policy: what each feature needs, and what, if anything, leaves your phone."
       }
     ]
   },
