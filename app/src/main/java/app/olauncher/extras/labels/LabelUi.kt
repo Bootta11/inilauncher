@@ -44,13 +44,14 @@ object LabelUi {
         val store = LabelStore(context)
         val app = Labels.labelAppOf(context, appModel)
         val (dialog, binding) = FolderUi.baseDialog(context, context.getString(R.string.labels_for, appModel.appLabel))
+        val ui = dialog.context // rows in the dialog's own colours, like its title
         var changed = false
         dialog.setOnDismissListener { if (changed) Labels.notifyChanged() }
 
-        val list = FolderUi.column(context)
-        val rows = FolderUi.column(context).apply { setPadding(0, 0, 0, 0) }
+        val list = FolderUi.column(ui)
+        val rows = FolderUi.column(ui).apply { setPadding(0, 0, 0, 0) }
         fun addRow(label: Label, on: Boolean) {
-            rows.addView(tickRow(context, label.name, on) { check ->
+            rows.addView(tickRow(ui, label.name, on) { check ->
                 // Asked from the store: typing a label's name also ticks it
                 val ticked = app !in store.get(label.id)?.apps.orEmpty()
                 store.setApp(label.id, app, ticked)
@@ -62,8 +63,8 @@ object LabelUi {
         list.addView(rows)
         rows.animateChanges()
 
-        val input = FolderUi.nameInput(context, "").apply { setHint(R.string.labels_new_hint); imeOptions = EditorInfo.IME_ACTION_DONE }
-        val add = FolderUi.text(context, R.style.TextSmall, context.getString(R.string.labels_add)).apply {
+        val input = FolderUi.nameInput(ui, "").apply { setHint(R.string.labels_new_hint); imeOptions = EditorInfo.IME_ACTION_DONE }
+        val add = FolderUi.text(ui, R.style.TextSmall, context.getString(R.string.labels_add)).apply {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             setPadding(FolderUi.dp(context, 16), paddingTop, 0, paddingBottom)
         }
@@ -85,7 +86,7 @@ object LabelUi {
             if (actionId == EditorInfo.IME_ACTION_DONE || event == null || event.action == KeyEvent.ACTION_DOWN) addNew()
             true
         }
-        list.addView(LinearLayout(context).apply {
+        list.addView(LinearLayout(ui).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             addView(input, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
@@ -123,11 +124,12 @@ object LabelUi {
     fun manage(context: Context, onChanged: () -> Unit) {
         val store = LabelStore(context)
         val (dialog, binding) = FolderUi.baseDialog(context, context.getString(R.string.labels_manage))
+        val ui = dialog.context // rows in the dialog's own colours, like its title
         var changed = false
         dialog.setOnDismissListener { if (changed) { Labels.notifyChanged(); onChanged() } }
-        val list = DragColumn(context).apply { setPadding(0, FolderUi.dp(context, 8), 0, 0) }
+        val list = DragColumn(ui).apply { setPadding(0, FolderUi.dp(context, 8), 0, 0) }
         val labels = store.all()
-        if (labels.isEmpty()) list.addView(FolderUi.text(context, R.style.TextSmallLight, context.getString(R.string.labels_none_yet)))
+        if (labels.isEmpty()) list.addView(FolderUi.text(ui, R.style.TextSmallLight, context.getString(R.string.labels_none_yet)))
         fun move(from: Int, to: Int) {
             val row = list.getChildAt(from) ?: return
             list.moveChild(from, to)
@@ -142,7 +144,7 @@ object LabelUi {
         }
         labels.forEach { label ->
             val count = context.resources.getQuantityString(R.plurals.label_app_count, label.apps.size, label.apps.size)
-            list.addView(FolderUi.text(context, R.style.TextMedium, context.getString(R.string.labels_list_line, displayName(context, label), count)).apply {
+            list.addView(FolderUi.text(ui, R.style.TextMedium, context.getString(R.string.labels_list_line, displayName(context, label), count)).apply {
                 tag = label.id
                 fun menu() {
                     dialog.setOnDismissListener(null)
@@ -184,18 +186,19 @@ object LabelUi {
         val store = LabelStore(context)
         val label = store.get(labelId) ?: return
         val (dialog, binding) = FolderUi.baseDialog(context, label.name)
-        val list = FolderUi.column(context)
-        val input = FolderUi.nameInput(context, label.name).apply { setHint(R.string.labels_new_hint) }
+        val ui = dialog.context // rows in the dialog's own colours, like its title
+        val list = FolderUi.column(ui)
+        val input = FolderUi.nameInput(ui, label.name).apply { setHint(R.string.labels_new_hint) }
         list.addView(input)
         // Other names for "#" search, comma-separated
-        val aliasInput = FolderUi.nameInput(context, label.aliases.joinToString(", ")).apply {
+        val aliasInput = FolderUi.nameInput(ui, label.aliases.joinToString(", ")).apply {
             setHint(R.string.labels_aliases_hint)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             filters = arrayOf(InputFilter.LengthFilter(Label.MAX_ALIASES * (Label.MAX_NAME + 2)))
             contentDescription = context.getString(R.string.labels_aliases)
         }
         list.addView(aliasInput)
-        list.addView(FolderUi.text(context, R.style.TextSmall, context.getString(R.string.labels_apps)).apply {
+        list.addView(FolderUi.text(ui, R.style.TextSmall, context.getString(R.string.labels_apps)).apply {
             setOnClickListener {
                 dialog.dismiss()
                 chooseApps(context, labelId) { Labels.notifyChanged(); onChanged(); manage(context, onChanged) }
@@ -284,12 +287,13 @@ object LabelUi {
 
     private fun showSuggestions(context: Context, suggestions: List<Pair<String, List<LabelApp>>>, onChanged: () -> Unit) {
         val (dialog, binding) = FolderUi.baseDialog(context, context.getString(R.string.labels_suggest_title))
-        val list = FolderUi.column(context)
+        val ui = dialog.context // rows in the dialog's own colours, like its title
+        val list = FolderUi.column(ui)
         val chosen = suggestions.map { it.first }.toMutableSet()
-        if (suggestions.isEmpty()) list.addView(FolderUi.text(context, R.style.TextSmallLight, context.getString(R.string.labels_suggest_none)))
+        if (suggestions.isEmpty()) list.addView(FolderUi.text(ui, R.style.TextSmallLight, context.getString(R.string.labels_suggest_none)))
         suggestions.forEach { (name, apps) ->
             val count = context.resources.getQuantityString(R.plurals.label_app_count, apps.size, apps.size)
-            list.addView(tickRow(context, context.getString(R.string.labels_suggest_line, name, count), true) { check ->
+            list.addView(tickRow(ui, context.getString(R.string.labels_suggest_line, name, count), true) { check ->
                 val on = name !in chosen
                 if (on) chosen += name else chosen -= name
                 check.fadeTo(if (on) 1f else 0f)

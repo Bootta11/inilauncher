@@ -78,12 +78,14 @@ object SuggestedBlocklist {
         binding.tvAction.setText(R.string.okay)
         binding.tvAction.setOnClickListener { dialog.dismiss() }
         val density = context.resources.displayMetrics.density
-        val options = LinearLayout(context).apply {
+        // Rows in the dialog's own colours, like its title: the screen behind can lag a theme switch
+        val ui = dialog.context
+        val options = LinearLayout(ui).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, (8 * density).toInt(), 0, 0)
         }
         fun option(text: Int, action: () -> Unit) = options.addView(
-            TextView(context, null, 0, R.style.TextSmall).apply {
+            TextView(ui, null, 0, R.style.TextSmall).apply {
                 setText(text)
                 gravity = Gravity.START or Gravity.CENTER_VERTICAL
                 setPadding(0, (10 * density).toInt(), 0, (10 * density).toInt())

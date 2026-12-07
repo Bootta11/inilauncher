@@ -42,8 +42,8 @@ object SubListMenu {
         val (dialog, binding) = baseDialog(context, context.getString(R.string.sublist))
         binding.tvAction.setText(R.string.okay)
         binding.tvAction.setOnClickListener { dialog.dismiss() }
-        val options = column(context)
-        fun option(text: String, action: () -> Unit) = options.addView(row(context, text).apply {
+        val options = column(dialog.context)
+        fun option(text: String, action: () -> Unit) = options.addView(row(dialog.context, text).apply {
             setOnClickListener { dialog.dismiss(); action() }
         })
         option(context.getString(R.string.sublist_choose_apps_count, store.apps().size)) { chooseApps(context, onChanged) }
@@ -105,9 +105,9 @@ object SubListMenu {
         val (dialog, binding) = baseDialog(context, entry.app.label)
         binding.tvAction.setText(R.string.okay)
         binding.tvAction.setOnClickListener { dialog.dismiss() }
-        val options = column(context)
+        val options = column(dialog.context)
         fun option(label: Int, action: () -> Unit) =
-            options.addView(row(context, context.getString(label)).apply {
+            options.addView(row(dialog.context, context.getString(label)).apply {
                 setOnClickListener {
                     dialog.dismiss()
                     action()

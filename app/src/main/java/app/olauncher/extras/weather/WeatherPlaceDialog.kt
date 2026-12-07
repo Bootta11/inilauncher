@@ -39,9 +39,9 @@ object WeatherPlaceDialog {
             scope.launch {
                 val places = repo.searchPlaces(query)
                 results.removeAllViews()
-                if (places.isEmpty()) results.addView(row(context, context.getString(R.string.weather_place_none)))
+                if (places.isEmpty()) results.addView(row(dialog.context, context.getString(R.string.weather_place_none)))
                 places.forEach { place ->
-                    results.addView(row(context, listOf(place.name, place.detail).filter { it.isNotBlank() }.joinToString(", ")).apply {
+                    results.addView(row(dialog.context, listOf(place.name, place.detail).filter { it.isNotBlank() }.joinToString(", ")).apply {
                         setOnClickListener {
                             repo.setManualPlace(place)
                             dialog.dismiss()

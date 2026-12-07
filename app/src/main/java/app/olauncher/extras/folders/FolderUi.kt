@@ -35,7 +35,7 @@ object FolderUi {
         }
 
         val list = DragColumn(context).apply { setPadding(0, dp(context, 8), 0, 0) }
-        if (folder.apps.isEmpty()) list.addView(text(context, R.style.TextSmallLight, context.getString(R.string.folder_empty)))
+        if (folder.apps.isEmpty()) list.addView(text(dialog.context, R.style.TextSmallLight, context.getString(R.string.folder_empty)))
         // The home screen refreshes once the folder closes; doing it behind the open dialog would nudge the dialog
         var movedAny = false
         dialog.setOnDismissListener { if (movedAny) Folders.notifyChanged() }
@@ -52,7 +52,7 @@ object FolderUi {
             return true
         }
         folder.apps.forEach { app ->
-            list.addView(text(context, R.style.TextMedium, app.label).apply {
+            list.addView(text(dialog.context, R.style.TextMedium, app.label).apply {
                 tag = app
                 fun menu() {
                     dialog.dismiss()
@@ -92,8 +92,8 @@ object FolderUi {
         val (dialog, binding) = baseDialog(context, app.label)
         binding.tvAction.setText(R.string.okay)
         binding.tvAction.setOnClickListener { dialog.dismiss() }
-        val options = column(context)
-        options.addView(text(context, R.style.TextSmall, context.getString(R.string.folder_remove_app)).apply {
+        val options = column(dialog.context)
+        options.addView(text(dialog.context, R.style.TextSmall, context.getString(R.string.folder_remove_app)).apply {
             setOnClickListener {
                 store.removeApp(folderId, app)
                 Folders.notifyChanged()
@@ -103,7 +103,7 @@ object FolderUi {
         })
         // App info / Uninstall leave the launcher, so the folder isn't reopened after them
         AppActions.addOptions(app.packageName, { label, action ->
-            options.addView(text(context, R.style.TextSmall, context.getString(label)).apply {
+            options.addView(text(dialog.context, R.style.TextSmall, context.getString(label)).apply {
                 setOnClickListener { dialog.dismiss(); action() }
             })
         }, context, Folders.userOf(context, app))
@@ -145,9 +145,9 @@ object FolderUi {
         val store = FolderStore(context)
         val app = Folders.folderAppOf(context, appModel)
         val (dialog, binding) = baseDialog(context, context.getString(R.string.folder_add_to))
-        val list = column(context)
+        val list = column(dialog.context)
         store.all().forEach { folder ->
-            list.addView(text(context, R.style.TextMedium, folder.name).apply {
+            list.addView(text(dialog.context, R.style.TextMedium, folder.name).apply {
                 setOnClickListener {
                     store.addApp(folder.id, app)
                     Folders.notifyChanged()

@@ -21,10 +21,11 @@ object ListDialog {
         b.ivClose.setOnClickListener { dialog.dismiss() }
         b.tvAction.setText(R.string.okay)
         b.tvAction.setOnClickListener { dialog.dismiss() }
-        val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        val ui = dialog.context // the dialog's own colours, like its title
+        val list = LinearLayout(ui).apply { orientation = LinearLayout.VERTICAL }
         val pad = (10 * context.resources.displayMetrics.density).toInt()
         options.forEachIndexed { i, label ->
-            list.addView(TextView(context, null, 0, R.style.TextSmall).apply {
+            list.addView(TextView(ui, null, 0, R.style.TextSmall).apply {
                 text = label
                 setPadding(0, pad, 0, pad)
                 setOnClickListener { dialog.dismiss(); onChosen(i) }

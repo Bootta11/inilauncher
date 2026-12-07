@@ -67,11 +67,12 @@ object AppActions {
         binding.ivClose.setOnClickListener { dialog.dismiss() }
         binding.tvAction.setText(R.string.okay)
         binding.tvAction.setOnClickListener { dialog.dismiss() }
-        val options = LinearLayout(context).apply {
+        val ui = dialog.context // the dialog's own colours, like its title
+        val options = LinearLayout(ui).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, dp(context, 8), 0, 0)
         }
-        fun option(label: Int, action: () -> Unit) = options.addView(TextView(context, null, 0, R.style.TextSmall).apply {
+        fun option(label: Int, action: () -> Unit) = options.addView(TextView(ui, null, 0, R.style.TextSmall).apply {
             text = context.getString(label)
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
             setPadding(0, dp(context, 10), 0, dp(context, 10))
