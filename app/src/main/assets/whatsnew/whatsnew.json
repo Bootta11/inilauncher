@@ -1,5 +1,29 @@
 [
   {
+    "version": "0.1.15",
+    "intro": "Extras is easier to find your way around: its settings now sit in folding cards, explanations wait behind ⓘ, and a search box finds any extra.",
+    "features": [
+      {
+        "title": "Folding cards",
+        "text": "Extras groups its settings into cards, and each card shows what's on in one line. Tap a card to open it; the one you opened last stays open next time. The wallpaper settings, including Today's photo → Save, moved from Look to their own Wallpaper card.",
+        "image": "extras-cards.webp",
+        "imageLight": "extras-cards-light.webp"
+      },
+      {
+        "title": "Explanations on ⓘ",
+        "text": "Tap ⓘ next to a setting to read what it does, and tap it again to hide it. The list stays short until you want the details.",
+        "image": "extras-explain.webp",
+        "imageLight": "extras-explain-light.webp"
+      },
+      {
+        "title": "Search extras",
+        "text": "Type at the top of Extras to find any setting, also by words from its explanation. Tap a result to open its card and land right on it.",
+        "image": "extras-search.webp",
+        "imageLight": "extras-search-light.webp"
+      }
+    ]
+  },
+  {
     "version": "0.1.14",
     "intro": "Like today's wallpaper? You can now keep it.",
     "features": [
@@ -33,9 +57,7 @@
     "features": [
       {
         "title": "See your wallpaper in Settings",
-        "text": "In the light theme, Settings used to cover your wallpaper with an almost solid white layer. Now the layer is light, so your wallpaper stays in view and the text is still easy to read.",
-        "image": "settings-wallpaper.webp",
-        "imageLight": "settings-wallpaper-light.webp"
+        "text": "In the light theme, Settings used to cover your wallpaper with an almost solid white layer. Now the layer is light, so your wallpaper stays in view and the text is still easy to read."
       }
     ]
   },
