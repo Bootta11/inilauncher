@@ -187,6 +187,7 @@ object ConfigSchema {
      */
     val NEVER_EXPORTED: Map<String, String> = mapOf(
         ExtrasKeys.LOCK_HIDDEN_APPS to "security",
+        ExtrasKeys.EXTRAS_OPEN_SECTION to "screen state",
         ExtrasKeys.NOTE_TEXT to "private",
         ExtrasKeys.NOTIFICATIONS_HIDDEN to "private",
         ExtrasKeys.WEATHER_ENABLED to "needs a place on this phone",

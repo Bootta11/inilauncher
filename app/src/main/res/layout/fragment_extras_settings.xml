@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Inilauncher: settings screen for the optional extras. Sections get rows phase by phase. -->
+<!-- Inilauncher: settings screen for the optional extras. Each section card folds; see ExtrasSections. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
         android:id="@+id/scrollView"
         android:layout_width="match_parent"
@@ -39,50 +39,7 @@
                     android:text="@string/extras_intro" />
             </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/sectionHome"
-                style="@style/ExtrasCard">
-
-                <TextView
-                    style="@style/ExtrasSectionTitle"
-                    android:text="@string/extras_section_home" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/sectionSearch"
-                style="@style/ExtrasCard">
-
-                <TextView
-                    style="@style/ExtrasSectionTitle"
-                    android:text="@string/extras_section_search" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/sectionLook"
-                style="@style/ExtrasCard">
-
-                <TextView
-                    style="@style/ExtrasSectionTitle"
-                    android:text="@string/extras_section_look" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/sectionPrivacy"
-                style="@style/ExtrasCard">
-
-                <TextView
-                    style="@style/ExtrasSectionTitle"
-                    android:text="@string/extras_section_privacy" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/sectionBackup"
-                style="@style/ExtrasCard">
-
-                <TextView
-                    style="@style/ExtrasSectionTitle"
-                    android:text="@string/extras_section_backup" />
-            </LinearLayout>
+            <!-- The section cards (ExtrasSections) and the search box (SettingsSearch) are added in code -->
 
             <TextView
                 android:id="@+id/versionLine"

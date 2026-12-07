@@ -5,8 +5,12 @@
     <string name="extras_settings_row">Extras…</string>
     <string name="extras_intro">Extra features on top of the minimal launcher. Each one is off until you turn it on, and asks for a permission only when it needs one.</string>
     <string name="extras_section_home">Home screen</string>
-    <string name="extras_section_search">Search &amp; app list</string>
+    <string name="extras_section_notifications">Notifications &amp; media</string>
+    <string name="extras_section_sublist">Sub list</string>
+    <string name="extras_section_search">Search</string>
+    <string name="extras_section_applist">App list</string>
     <string name="extras_section_look">Look</string>
+    <string name="extras_section_wallpaper">Wallpaper</string>
     <string name="extras_section_privacy">Privacy &amp; security</string>
     <string name="extras_nothing_yet">Nothing here yet.</string>
     <string name="home_app_change">Change app</string>
@@ -410,6 +414,13 @@
     <string name="settings_search_none">No matching settings</string>
     <string name="settings_search_general">Settings</string>
     <string name="settings_search_in_extras">Extras › %1$s</string>
+    <string name="extras_search_hint">Search extras</string>
+    <string name="extras_summary_all_off">All off</string>
+    <string name="extras_summary_separator" translatable="false">" · "</string>
+    <string name="extras_info_show">Show explanation</string>
+    <string name="extras_info_hide">Hide explanation</string>
+    <string name="extras_expanded">Open</string>
+    <string name="extras_collapsed">Folded</string>
     <!-- Feedback (Settings) -->
     <string name="feedback">Feedback</string>
     <string name="feedback_bug">Report a bug</string>

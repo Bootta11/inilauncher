@@ -2,32 +2,34 @@
 
 Everything Olauncher does still works the same way. The extras below are on **Settings → Extras…** and are all off by default.
 
+The Extras screen groups them into folding cards: each card shows what's on in one line, and opens with a tap (one at a time, and the last one you opened stays open next time). Tap ⓘ next to a setting for its explanation. The search box at the top finds any extra, also by words from its explanation, and opens its card.
+
 | Feature | Where | Status |
 |---|---|---|
 | Custom fonts (system Sans, Condensed, Serif, Monospace, Casual) | Look | done |
-| Folders | Search & app list | done |
+| Folders | App list | done |
 | Lock hidden apps (fingerprint, face or screen lock) | Privacy & security | done |
 | Note on home screen | Home screen | done |
 | Blur background (Android 12+) | Look | done |
 | Force e-ink mode | Look | done |
 | Gesture animations | Look | done |
-| Daily wallpaper photos (Inilauncher list or your own folders) | Look | done |
-| Day & night by sun (theme + wallpaper) | Look | done |
+| Daily wallpaper photos (Inilauncher list or your own folders) | Wallpaper | done |
+| Day & night by sun (theme + wallpaper) | Wallpaper | done |
 | Weather (Open-Meteo) | Home screen | done |
 | Upcoming events | Home screen | done |
 | Widget panel | Home screen | done |
-| Notifications on apps (read, reply, dismiss) | Home screen | done |
-| Music controls | Home screen | done |
-| Sub list (⋯ under the home apps) | Home screen | done |
-| Contact search | Search & app list | done |
-| Calculator in search | Search & app list | done |
-| Web suggestions | Search & app list | done |
-| App shortcuts in search | Search & app list | done |
-| A–Z scroller | Search & app list | done |
-| Suggested apps | Search & app list | done |
-| Sort by usage | Search & app list | done |
-| App icons and icon packs | Search & app list | done |
-| Per-app swipe actions | Search & app list | done |
+| Notifications on apps (read, reply, dismiss) | Notifications & media | done |
+| Music controls | Notifications & media | done |
+| Sub list (⋯ under the home apps) | Sub list | done |
+| Contact search | Search | done |
+| Calculator in search | Search | done |
+| Web suggestions | Search | done |
+| App shortcuts in search | Search | done |
+| A–Z scroller | App list | done |
+| Suggested apps | App list | done |
+| Sort by usage | App list | done |
+| App icons and icon packs | Settings | done |
+| Per-app swipe actions | App list | done |
 | Self-update from the release server (card on the home screen, Settings → Check for updates) | Settings | done |
 | What's new after each update (pages with screenshots, Settings → What's new) | Settings | done |
 | Feedback: report a bug or suggest a feature (pre-filled GitHub issue forms, optional email) | Settings | done |
@@ -66,7 +68,7 @@ Everything Olauncher does still works the same way. The extras below are on **Se
   - **Adding apps:** long-press `⋯` → **Choose apps…** (a full-screen list like the app list, with search, icons and the A–Z strip; the apps you already picked are on top with a ✓, then, with **Add most-used apps** on, a **Most used** section; tap to tick or untick, new ones go to the end), or long-press an app in the app list → **Sub list** (tap again to remove it).
   - **Long-press `⋯`** also sets the **Button** (dots, grid icon, count `+N`, or a peek of the first icons) and what it **Shows** (icons, icons with names, or names). The same rows are on the Extras screen.
   - **Hold an app in it and drag** to move it. Hold and let go to remove it, or open its **Info** / **Uninstall**.
-  - **Free placement** (long-press `⋯`, or Extras → Home): the apps sit in a grid instead of one after the other, so you can drop an app in any spot and leave spots empty (e.g. one app right under another). Dropping it on another app swaps the two; while you drag, an empty row shows below for starting a new row. Removed apps leave their spot empty, new ones fill the first free spot. With fewer columns (another look, a narrower screen) apps that no longer fit move to the first free spots. Names get equal-width spots, cut with "…".
+  - **Free placement** (long-press `⋯`, or Extras → Sub list): the apps sit in a grid instead of one after the other, so you can drop an app in any spot and leave spots empty (e.g. one app right under another). Dropping it on another app swaps the two; while you drag, an empty row shows below for starting a new row. Removed apps leave their spot empty, new ones fill the first free spot. With fewer columns (another look, a narrower screen) apps that no longer fit move to the first free spots. Names get equal-width spots, cut with "…".
   - **Add most-used apps** (Android 10+, usage access): fills it up to 10 apps with the ones you opened most in the last 30 days, leaving out apps on the home screen. Hold one of those and let go to **Keep in sub list** or **Don't suggest** it; dragging it in among your own apps keeps it there.
   - Icons follow the App icons style; with App icons off, the sub list uses system icons. A long sub list scrolls instead of running off the screen.
 - **Music controls** (same Notification access) show what's playing with previous, play/pause and next.

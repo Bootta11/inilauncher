@@ -1,6 +1,6 @@
 # Daily wallpapers
 
-Olauncher's **Daily wallpaper** (Settings → Daily wallpaper) sets a new photo every day. Inilauncher keeps the feature but uses its own photos, and adds a way to use your own (Extras → Look → **Daily wallpaper photos**).
+Olauncher's **Daily wallpaper** (Settings → Daily wallpaper) sets a new photo every day. Inilauncher keeps the feature but uses its own photos, and adds a way to use your own (Extras → Wallpaper → **Daily wallpaper photos**).
 
 ## Inilauncher list (default)
 
@@ -57,7 +57,7 @@ Pick a **Light photos** and a **Dark photos** folder with the system folder pick
 
 ## Saving a photo
 
-Extras → Look → **Today's photo → Save** keeps today's list photo at full size (2560 px wide, asked from Unsplash). The row shows only while the daily wallpaper is on and the wallpaper is a list photo; folder photos are already yours.
+Extras → Wallpaper → **Today's photo → Save** keeps today's list photo at full size (2560 px wide, asked from Unsplash). The row shows only while the daily wallpaper is on and the wallpaper is a list photo; folder photos are already yours.
 
 - Android 10 and later: saved to `Pictures/Inilauncher` through MediaStore, with no storage permission. The file is `unsplash-<photo id>.jpg`, so saving the same photo again says "Already saved".
 - Android 7–9: the system's save dialog asks where to put it.

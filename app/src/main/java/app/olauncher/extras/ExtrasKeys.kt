@@ -2,6 +2,9 @@ package app.olauncher.extras
 
 /** Keys in [ExtrasPrefs]. Every boolean defaults to false (feature off). */
 object ExtrasKeys {
+    // Extras screen: the card left open last time (screen state, not a setting)
+    const val EXTRAS_OPEN_SECTION = "extras_open_section"
+
     // Look
     const val FONT = "font"
     const val BLUR = "blur"

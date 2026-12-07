@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.view.ViewParent
 import android.view.animation.Interpolator
 import android.view.animation.PathInterpolator
+import android.widget.TextView
 import androidx.core.view.isVisible
 import android.transition.AutoTransition
 import android.transition.TransitionManager
@@ -202,3 +203,67 @@ fun View.expandVisible(visible: Boolean, targetAlpha: Float = 1f, duration: Long
     anim.start()
 }
 
+
+/**
+ * Shows or hides at once, stopping an [expandVisible] that's running on it and putting back the
+ * height and margins it was shrinking. For changes made while the view can't be seen.
+ */
+fun View.showNow(visible: Boolean) {
+    (getTag(R.id.motion_expand) as? ValueAnimator)?.cancel()
+    setTag(R.id.motion_expand, null)
+    setTag(R.id.motion_expand_dir, null)
+    layoutParams?.let { lp ->
+        lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
+        val full = getTag(R.id.motion_expand_margins) as? Pair<*, *>
+        if (full != null) (lp as? ViewGroup.MarginLayoutParams)?.apply {
+            topMargin = full.first as? Int ?: topMargin
+            bottomMargin = full.second as? Int ?: bottomMargin
+        }
+        layoutParams = lp
+    }
+    animate().cancel()
+    alpha = 1f
+    isVisible = visible
+}
+
+/** The text a running [fadeText] is fading to, or the text on screen. */
+val TextView.targetText: CharSequence get() = getTag(R.id.motion_text) as? String ?: text
+
+/**
+ * Fades the text out and back in with [text]; its row resizes smoothly. Instant with animations
+ * off or while it isn't shown. Calling it again mid-fade aims at the newest text.
+ */
+fun TextView.fadeText(text: String) {
+    if (targetText.toString() == text) return
+    animate().cancel()
+    val row = parent as? ViewGroup
+    if (!context.animationsOn() || !isAttachedToWindow || !isShown) {
+        setTag(R.id.motion_text, null)
+        alpha = 1f
+        this.text = text
+        row?.dropTextTransition(row.getTag(R.id.motion_text_transition))
+        return
+    }
+    // The row resizes with the text, but only for this swap: a transition left on it would later aim
+    // at stale positions while something above it grows (an explanation opening), and then snap.
+    // A row with its own transition keeps it.
+    val token = if (row != null && (row.layoutTransition == null || row.getTag(R.id.motion_text_transition) != null)) {
+        row.animateChanges()
+        Any().also { row.setTag(R.id.motion_text_transition, it) }
+    } else null
+    setTag(R.id.motion_text, text)
+    animate().alpha(0f).setDuration(Motion.SHORT / 2).setInterpolator(Motion.easing).withEndAction {
+        setTag(R.id.motion_text, null)
+        this.text = text
+        animate().alpha(1f).setDuration(Motion.SHORT).setInterpolator(Motion.easing).start()
+        if (row != null && token != null) row.postDelayed({ row.dropTextTransition(token) }, Motion.medium(context))
+    }.start()
+}
+
+/** Removes the transition [fadeText] put on this row, if [token] still marks it (no newer swap took over). */
+private fun ViewGroup.dropTextTransition(token: Any?) {
+    if (token == null || getTag(R.id.motion_text_transition) !== token) return
+    setTag(R.id.motion_text_transition, null)
+    layoutTransition = null
+    setTag(R.id.motion_changing, null)
+}

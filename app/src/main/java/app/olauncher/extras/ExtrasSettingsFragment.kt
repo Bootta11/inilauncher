@@ -43,9 +43,11 @@ import app.olauncher.extras.wallpaper.DailyWallpapers
 import app.olauncher.helper.showMessageDialog
 import app.olauncher.extras.wallpaper.WallpaperFolders
 import app.olauncher.extras.wallpaper.WallpaperSave
-import app.olauncher.helper.Motion
-import app.olauncher.helper.animateChanges
-import app.olauncher.helper.animationsOn
+import app.olauncher.helper.expandVisible
+import app.olauncher.helper.fadeText
+import app.olauncher.helper.showNow
+import androidx.core.view.children
+import androidx.core.view.isVisible
 import app.olauncher.extras.look.BackgroundBlur
 import app.olauncher.extras.look.FontChoice
 import app.olauncher.extras.privacy.HiddenAppsLock
@@ -57,7 +59,8 @@ import app.olauncher.ui.BaseFragment
 
 /**
  * Inilauncher's Extras screen, opened from the "Extras…" row on upstream's settings
- * screen. Each feature registers its rows into one of the four sections.
+ * screen. Each feature adds its rows to one of the folding cards ([ExtrasSections]); explanations
+ * stay behind each row's ⓘ, and the search box at the top finds any row.
  */
 class ExtrasSettingsFragment : BaseFragment() {
 
@@ -159,6 +162,11 @@ class ExtrasSettingsFragment : BaseFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         extras = ExtrasPrefs(requireContext())
+        // The cards go after the intro card; the search box above everything
+        sections = ExtrasSections(binding.scrollView, binding.extrasLayout, 1, SECTIONS, extras)
+        SettingsSearch.attachExtras(this, binding.extrasLayout,
+            open = { entry -> openSetting(entry.label) },
+            focus = { entry -> focusSetting(entry.label) })
         populate()
         // Opened from the settings search: land on that setting once (after onResume's populate)
         if (savedInstanceState == null) pendingFocus = arguments?.getInt(SettingsSearch.ARG_FOCUS) ?: 0
@@ -173,78 +181,115 @@ class ExtrasSettingsFragment : BaseFragment() {
         // Permissions may have changed in system settings while we were away
         populate()
         if (pendingFocus != 0) {
-            SettingsSearch.focusExtras(binding.scrollView, mapOf(
-                R.string.extras_section_home to binding.sectionHome,
-                R.string.extras_section_search to binding.sectionSearch,
-                R.string.extras_section_look to binding.sectionLook,
-                R.string.extras_section_privacy to binding.sectionPrivacy,
-                R.string.extras_section_backup to binding.sectionBackup,
-            ), pendingFocus)
+            openSetting(pendingFocus)
+            focusSetting(pendingFocus)
             pendingFocus = 0
         }
     }
 
+    /**
+     * Opens the card holding [label] and the row's explanation (or its parent row's while it's
+     * hidden), at once: call it while the cards can't be seen (search results showing, screen opening).
+     */
+    private fun openSetting(@StringRes label: Int) {
+        val entry = SettingsIndex.entries.firstOrNull { it.screen == SettingsScreen.EXTRAS && it.label == label } ?: return
+        sections.openNow(entry.section)
+        // The row's own explanation, and for a sub-row its parent's, where the words that matched usually are
+        if (rowFor(label) != null) showInfoNow(label)
+        if (entry.fallback != 0 && rowFor(entry.fallback) != null) showInfoNow(entry.fallback)
+    }
+
+    /** Scrolls to the row for [label] in its (already open) card and lights it up. */
+    private fun focusSetting(@StringRes label: Int) {
+        if (_binding == null) return
+        SettingsSearch.focusExtras(binding.scrollView, sections.byTitle(), label)
+    }
+
+    private fun rowFor(@StringRes label: Int): View? =
+        sections.cards.asSequence().flatMap { it.body.children }.firstOrNull { it.getTag(R.id.settings_label) == label }
+
+    /** The cards' bodies, by section. */
+    private lateinit var sections: ExtrasSections
+    private val home get() = sections.body(R.string.extras_section_home)
+    private val notif get() = sections.body(R.string.extras_section_notifications)
+    private val sublist get() = sections.body(R.string.extras_section_sublist)
+    private val search get() = sections.body(R.string.extras_section_search)
+    private val appList get() = sections.body(R.string.extras_section_applist)
+    private val look get() = sections.body(R.string.extras_section_look)
+    private val wallpaper get() = sections.body(R.string.extras_section_wallpaper)
+    private val privacy get() = sections.body(R.string.extras_section_privacy)
+    private val backup get() = sections.body(R.string.extras_section_backup)
+
     private fun populate() {
-        val sections = listOf(binding.sectionHome, binding.sectionSearch, binding.sectionLook, binding.sectionPrivacy, binding.sectionBackup)
-        sections.forEach { it.removeViews(1, it.childCount - 1) }
+        val bodies = sections.cards.map { it.body }
+        bodies.forEach { it.removeAllViews() }
 
         // Home screen
         weatherRows()
-        permissionToggle(binding.sectionHome, R.string.events, ExtrasKeys.EVENTS_ENABLED,
+        permissionToggle(home, R.string.events, ExtrasKeys.EVENTS_ENABLED,
             Manifest.permission.READ_CALENDAR, R.string.events_need_permission)
-        addHint(binding.sectionHome, R.string.events_hint)
-        toggle(binding.sectionHome, R.string.note_on_home, ExtrasKeys.NOTE_ENABLED)
+        addInfo(home, R.string.events_hint)
+        toggle(home, R.string.note_on_home, ExtrasKeys.NOTE_ENABLED)
         if (!showcaseScreens) { // the widget host belongs to the launcher
-            toggle(binding.sectionHome, R.string.widgets, ExtrasKeys.WIDGETS_ENABLED) { Folders.notifyChanged() }
-            addHint(binding.sectionHome, R.string.widgets_hint)
+            toggle(home, R.string.widgets, ExtrasKeys.WIDGETS_ENABLED) { Folders.notifyChanged() }
+            addInfo(home, R.string.widgets_hint)
         }
-        notificationAccessToggle(R.string.notifications_on_home, ExtrasKeys.NOTIFICATIONS_ENABLED)
-        addHint(binding.sectionHome, R.string.notifications_hint)
+
+        // Notifications & media
+        notificationAccessToggle(notif, R.string.notifications_on_home, ExtrasKeys.NOTIFICATIONS_ENABLED)
+        addInfo(notif, R.string.notifications_hint)
         notificationDotRows()
-        notificationAccessToggle(R.string.media_controls, ExtrasKeys.MEDIA_ENABLED)
-        addHint(binding.sectionHome, R.string.media_hint)
+        notificationAccessToggle(notif, R.string.media_controls, ExtrasKeys.MEDIA_ENABLED)
+        addInfo(notif, R.string.media_hint)
+
+        // Sub list
         subListRows()
 
-        // Search & app list
+        // Search, App list
         searchRows()
+        appListRows()
         val folderCount = FolderStore(requireContext()).all().size
-        addRow(binding.sectionSearch, R.string.folders, resources.getQuantityString(R.plurals.folder_count, folderCount, folderCount)) {}
-        addHint(binding.sectionSearch, R.string.folders_hint)
+        addRow(appList, R.string.folders, resources.getQuantityString(R.plurals.folder_count, folderCount, folderCount)) {}
+            .custom(folderCount > 0)
+        addInfo(appList, R.string.folders_hint)
 
         // Look
-        addRow(binding.sectionLook, R.string.font, getString(FontChoice.current(extras).label)) { anchor ->
+        addRow(look, R.string.font, getString(FontChoice.current(extras).label)) { anchor ->
             choose(anchor, FontChoice.entries.map { getString(it.label) }) { index ->
                 extras.setString(ExtrasKeys.FONT, FontChoice.entries[index].name)
                 requireActivity().recreate()
             }
-        }
-        addHint(binding.sectionLook, R.string.font_bold_hint)
+        }.custom(FontChoice.current(extras) != FontChoice.DEFAULT)
+        addInfo(look, R.string.font_bold_hint)
         if (BackgroundBlur.isSupported(requireActivity())) {
-            toggle(binding.sectionLook, R.string.background_blur, ExtrasKeys.BLUR) { BackgroundBlur.refresh(requireActivity()) }
-            addHint(binding.sectionLook, R.string.background_blur_hint)
+            toggle(look, R.string.background_blur, ExtrasKeys.BLUR) { BackgroundBlur.refresh(requireActivity()) }
+            addInfo(look, R.string.background_blur_hint)
         } else {
-            addRow(binding.sectionLook, R.string.background_blur, getString(R.string.off)) {}
-            addHint(binding.sectionLook, R.string.background_blur_unsupported)
+            addRow(look, R.string.background_blur, getString(R.string.off)) {}
+            addNote(look, R.string.background_blur_unsupported)
         }
-        toggle(binding.sectionLook, R.string.force_eink, ExtrasKeys.FORCE_EINK) { requireActivity().recreate() }
-        addHint(binding.sectionLook, R.string.force_eink_hint)
-        toggle(binding.sectionLook, R.string.gesture_motion, ExtrasKeys.GESTURE_MOTION)
-        addHint(binding.sectionLook, R.string.gesture_motion_hint)
+        toggle(look, R.string.force_eink, ExtrasKeys.FORCE_EINK) { requireActivity().recreate() }
+        addInfo(look, R.string.force_eink_hint)
+        toggle(look, R.string.gesture_motion, ExtrasKeys.GESTURE_MOTION)
+        addInfo(look, R.string.gesture_motion_hint)
+
+        // Wallpaper
         dailyWallpaperRows()
         dayNightRows()
 
         // Privacy & security, Backup & sharing: only in the real launcher (the showcase shares its files folder)
         if (showcaseScreens) {
-            addHint(binding.sectionPrivacy, R.string.showcase_not_here)
-            addHint(binding.sectionBackup, R.string.showcase_not_here)
+            addNote(privacy, R.string.showcase_not_here)
+            addNote(backup, R.string.showcase_not_here)
         } else {
             lockRow()
-            addHint(binding.sectionPrivacy, R.string.lock_hidden_apps_hint)
+            addInfo(privacy, R.string.lock_hidden_apps_hint)
             backupRows()
         }
 
-        sections.forEach { if (it.childCount == 1) addHint(it, R.string.extras_nothing_yet) }
-        if (app.olauncher.BuildConfig.DEBUG) warnUnindexedRows(sections)
+        bodies.forEach { if (it.childCount == 0) addNote(it, R.string.extras_nothing_yet) }
+        sections.refreshSummaries()
+        if (app.olauncher.BuildConfig.DEBUG) warnUnindexedRows(bodies)
 
         // Version line, so testers can tell builds apart (selectable)
         binding.versionLine.text = getString(R.string.version_line, app.olauncher.versionLine)
@@ -261,7 +306,7 @@ class ExtrasSettingsFragment : BaseFragment() {
 
     /** "Lock hidden apps": turning it on needs a screen lock, turning it off needs that lock opened. */
     private fun lockRow() {
-        addRow(binding.sectionPrivacy, R.string.lock_hidden_apps, onOff(HiddenAppsLock.isEnabled(requireContext()))) { value ->
+        addRow(privacy, R.string.lock_hidden_apps, onOff(HiddenAppsLock.isEnabled(requireContext()))) { value ->
             val context = requireContext()
             if (!HiddenAppsLock.isEnabled(context)) {
                 if (!HiddenAppsLock.canAuthenticate(context)) return@addRow context.showToast(getString(R.string.lock_no_screen_lock))
@@ -272,7 +317,8 @@ class ExtrasSettingsFragment : BaseFragment() {
             }
             val turnOff = {
                 extras.setBool(ExtrasKeys.LOCK_HIDDEN_APPS, false)
-                if (_binding != null) value.text = onOff(false)
+                // Also after the lock prompt, which answers after the row's own summary refresh
+                if (_binding != null) { value.text = onOff(false); sections.refreshSummaries() }
             }
             if (HiddenAppsLock.isUnlocked(context)) turnOff()
             else HiddenAppsLock.unlock(this, R.string.lock_prompt_subtitle_off) { turnOff() }
@@ -280,7 +326,7 @@ class ExtrasSettingsFragment : BaseFragment() {
     }
 
     private fun weatherRows() {
-        val section = binding.sectionHome
+        val section = home
         val repo = WeatherRepository(requireContext())
         addRow(section, R.string.weather, onOff(repo.isEnabled())) { anchor ->
             if (repo.isEnabled()) {
@@ -335,13 +381,13 @@ class ExtrasSettingsFragment : BaseFragment() {
                 }
             }
         }
-        addHint(section, R.string.weather_hint)
-        if (repo.isEnabled()) addHint(section, R.string.weather_attribution)
+        addInfo(section, R.string.weather_hint, owner = R.string.weather)
+        if (repo.isEnabled()) addNote(section, R.string.weather_attribution)
     }
 
     /** Where upstream's daily wallpaper comes from: our list, or the user's light and dark folders. */
     private fun dailyWallpaperRows() {
-        val section = binding.sectionLook
+        val section = wallpaper
         val context = requireContext()
         val folders = DailyWallpapers.usesFolders(context)
         val options = listOf(getString(R.string.daily_wallpaper_from_list), getString(R.string.daily_wallpaper_from_folders))
@@ -351,12 +397,12 @@ class ExtrasSettingsFragment : BaseFragment() {
                 DailyWallpapers.setSource(context, i == 1)
                 populate()
             }
-        }
+        }.custom(folders)
         if (folders) {
             folderRow(R.string.daily_wallpaper_light_folder, dark = false)
             folderRow(R.string.daily_wallpaper_dark_folder, dark = true)
         }
-        addHint(section, if (folders) R.string.daily_wallpaper_folders_hint else R.string.daily_wallpaper_list_hint)
+        addInfo(section, if (folders) R.string.daily_wallpaper_folders_hint else R.string.daily_wallpaper_list_hint, owner = R.string.daily_wallpaper_photos)
         saveTodayRow()
     }
 
@@ -365,7 +411,7 @@ class ExtrasSettingsFragment : BaseFragment() {
         val context = requireContext()
         val url = WallpaperSave.current(context) ?: return
         var busy = false
-        addRow(binding.sectionLook, R.string.daily_wallpaper_today, getString(R.string.daily_wallpaper_save)) { value ->
+        addRow(wallpaper, R.string.daily_wallpaper_today, getString(R.string.daily_wallpaper_save)) { value ->
             if (busy) return@addRow
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
                 pendingSave = url to value
@@ -382,7 +428,7 @@ class ExtrasSettingsFragment : BaseFragment() {
                 busy = false
             }
         }
-        addHint(binding.sectionLook, R.string.daily_wallpaper_save_hint)
+        addInfo(wallpaper, R.string.daily_wallpaper_save_hint)
     }
 
     private fun showSaved(value: TextView, result: WallpaperSave.Result) {
@@ -398,19 +444,7 @@ class ExtrasSettingsFragment : BaseFragment() {
     }
 
     /** Fades a row's value out and back in with the new text; the row resizes smoothly. Instant with animations off. */
-    private fun swapText(value: TextView, text: String) {
-        if (value.text == text) return
-        (value.parent as? ViewGroup)?.animateChanges()
-        if (!value.context.animationsOn()) {
-            value.text = text
-            return
-        }
-        value.animate().cancel()
-        value.animate().alpha(0f).setDuration(Motion.SHORT / 2).setInterpolator(Motion.easing).withEndAction {
-            value.text = text
-            value.animate().alpha(1f).setDuration(Motion.SHORT).setInterpolator(Motion.easing).start()
-        }.start()
-    }
+    private fun swapText(value: TextView, text: String) = value.fadeText(text)
 
     private fun folderRow(@StringRes label: Int, dark: Boolean) {
         val context = requireContext()
@@ -419,7 +453,7 @@ class ExtrasSettingsFragment : BaseFragment() {
             tree == null -> getString(R.string.daily_wallpaper_choose_folder)
             else -> WallpaperFolders.name(context, tree) ?: getString(R.string.daily_wallpaper_folder_gone)
         }
-        addRow(binding.sectionLook, label, value) { anchor ->
+        addRow(wallpaper, label, value) { anchor ->
             val launchPicker = {
                 pendingFolderDark = dark
                 // The picker stops the launcher, which would otherwise go home and drop the result
@@ -440,7 +474,7 @@ class ExtrasSettingsFragment : BaseFragment() {
 
     /** "Day & night by sun": the toggle, where the times come from, and the two wallpapers. */
     private fun dayNightRows() {
-        val section = binding.sectionLook
+        val section = wallpaper
         val context = requireContext()
         val repo = WeatherRepository(context)
         val enabled = DayNight.isEnabled(context)
@@ -466,7 +500,7 @@ class ExtrasSettingsFragment : BaseFragment() {
             wallpaperRow(R.string.daynight_day_wallpaper, Phase.DAY)
             wallpaperRow(R.string.daynight_night_wallpaper, Phase.NIGHT)
         }
-        addHint(section, R.string.daynight_hint)
+        addInfo(section, R.string.daynight_hint, owner = R.string.daynight)
     }
 
     private fun sunTimesText(): String {
@@ -537,7 +571,7 @@ class ExtrasSettingsFragment : BaseFragment() {
             app.olauncher.data.Prefs(context).dailyWallpaper -> R.string.daynight_wallpaper_daily
             else -> R.string.daynight_wallpaper_unchanged
         }
-        addRow(binding.sectionLook, label, getString(value)) { anchor ->
+        addRow(wallpaper, label, getString(value)) { anchor ->
             val launchPicker = {
                 pendingPhotoPhase = phase
                 // The picker stops the launcher, which would otherwise go home and drop the result
@@ -558,7 +592,7 @@ class ExtrasSettingsFragment : BaseFragment() {
     /** The dot options, shown while "Notifications on home screen" is on. */
     private fun notificationDotRows() {
         if (!extras.bool(ExtrasKeys.NOTIFICATIONS_ENABLED) || !InilauncherNotificationListener.isAccessGranted(requireContext())) return
-        val section = binding.sectionHome
+        val section = notif
         toggle(section, R.string.notifications_line, ExtrasKeys.NOTIFICATIONS_NO_LINE, inverted = true)
         toggle(section, R.string.notification_dots, ExtrasKeys.NOTIFICATIONS_NO_DOTS, inverted = true)
         choice(section, R.string.notification_dot_style, ExtrasKeys.NOTIFICATION_DOT_STYLE, listOf(
@@ -566,12 +600,12 @@ class ExtrasSettingsFragment : BaseFragment() {
             NotificationDots.STYLE_COUNT to R.string.notification_dot_style_count,
         ))
         toggle(section, R.string.notification_dots_folders, ExtrasKeys.NOTIFICATION_DOTS_FOLDERS)
-        addHint(section, R.string.notification_dots_hint)
+        addInfo(section, R.string.notification_dots_hint, owner = R.string.notification_dots)
     }
 
     /** The home sub list: on/off, then its apps and looks (also on the long-press menu of its button). */
     private fun subListRows() {
-        val section = binding.sectionHome
+        val section = sublist
         toggle(section, R.string.sublist, ExtrasKeys.SUBLIST_ENABLED) { populate() }
         val store = SubListStore(requireContext())
         if (store.enabled) {
@@ -581,30 +615,34 @@ class ExtrasSettingsFragment : BaseFragment() {
             choice(section, R.string.sublist_button, ExtrasKeys.SUBLIST_BUTTON, SubListMenu.BUTTONS)
             choice(section, R.string.sublist_style, ExtrasKeys.SUBLIST_STYLE, SubListMenu.STYLES)
             toggle(section, R.string.sublist_free, ExtrasKeys.SUBLIST_FREE)
-            addHint(section, R.string.sublist_free_hint)
+            addInfo(section, R.string.sublist_free_hint)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 toggle(section, R.string.sublist_auto, ExtrasKeys.SUBLIST_AUTO, canEnable = ::usageAccess)
-                addHint(section, R.string.sublist_auto_hint)
+                addInfo(section, R.string.sublist_auto_hint)
             }
         }
-        addHint(section, R.string.sublist_hint)
+        addInfo(section, R.string.sublist_hint, owner = R.string.sublist)
     }
 
     private fun searchRows() {
-        val section = binding.sectionSearch
+        val section = search
         permissionToggle(section, R.string.search_contacts, ExtrasKeys.SEARCH_CONTACTS,
             Manifest.permission.READ_CONTACTS, R.string.search_contacts_need)
-        addHint(section, R.string.search_contacts_hint)
+        addInfo(section, R.string.search_contacts_hint)
         toggle(section, R.string.search_calculator, ExtrasKeys.SEARCH_CALCULATOR)
-        addHint(section, R.string.search_calculator_hint)
+        addInfo(section, R.string.search_calculator_hint)
         toggle(section, R.string.search_web, ExtrasKeys.SEARCH_WEB)
-        addHint(section, R.string.search_web_hint)
+        addInfo(section, R.string.search_web_hint)
         toggle(section, R.string.search_hold_toggle, ExtrasKeys.SEARCH_HOLD_TOGGLE)
-        addHint(section, R.string.search_hold_toggle_hint)
+        addInfo(section, R.string.search_hold_toggle_hint)
         toggle(section, R.string.search_hold_actions, ExtrasKeys.SEARCH_HOLD_ACTIONS)
-        addHint(section, R.string.search_hold_actions_hint)
+        addInfo(section, R.string.search_hold_actions_hint)
         toggle(section, R.string.search_shortcuts, ExtrasKeys.SEARCH_SHORTCUTS)
-        addHint(section, R.string.search_shortcuts_hint)
+        addInfo(section, R.string.search_shortcuts_hint)
+    }
+
+    private fun appListRows() {
+        val section = appList
         toggle(section, R.string.az_scroller, ExtrasKeys.AZ_SCROLLER)
         choice(section, R.string.az_side, ExtrasKeys.AZ_SIDE, listOf(
             "" to R.string.az_side_auto, DrawerExtras.SIDE_LEFT to R.string.az_side_left, DrawerExtras.SIDE_RIGHT to R.string.az_side_right,
@@ -612,27 +650,27 @@ class ExtrasSettingsFragment : BaseFragment() {
         choice(section, R.string.az_height, ExtrasKeys.AZ_HEIGHT, listOf(
             "" to R.string.az_height_full, DrawerExtras.HEIGHT_THUMB to R.string.az_height_thumb,
         ))
-        addHint(section, R.string.az_scroller_hint)
+        addInfo(section, R.string.az_scroller_hint, owner = R.string.az_scroller)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             toggle(section, R.string.suggested_apps, ExtrasKeys.SUGGESTED_APPS, canEnable = ::usageAccess)
-            addHint(section, R.string.suggested_apps_hint)
+            addInfo(section, R.string.suggested_apps_hint)
             addRow(section, R.string.suggested_no_suggest, SuggestedBlocklist.summary(requireContext())) { value ->
                 SuggestedBlocklist.choose(requireContext()) {
                     if (_binding != null) value.text = SuggestedBlocklist.summary(requireContext())
                 }
             }
-            addHint(section, R.string.suggested_no_suggest_hint)
+            addInfo(section, R.string.suggested_no_suggest_hint)
             toggle(section, R.string.sort_by_usage, ExtrasKeys.SORT_BY_USAGE, canEnable = ::usageAccess)
-            addHint(section, R.string.sort_by_usage_hint)
+            addInfo(section, R.string.sort_by_usage_hint)
         }
 
         addRow(section, R.string.slot_swipes, "") { showSlotSwipes() }
-        addHint(section, R.string.slot_swipes_hint)
+        addInfo(section, R.string.slot_swipes_hint)
     }
 
     /** Export, import and undo of the launcher's configuration (extras/config). */
     private fun backupRows() {
-        val section = binding.sectionBackup
+        val section = backup
         addRow(section, R.string.config_export, "") {
             app.olauncher.extras.config.ConfigDialogs.export(requireContext(),
                 onSave = { text, name, shots ->
@@ -648,17 +686,17 @@ class ExtrasSettingsFragment : BaseFragment() {
                 },
                 onShowcase = { showcase.editor() })
         }
-        addHint(section, R.string.config_export_hint)
+        addInfo(section, R.string.config_export_hint)
         addRow(section, R.string.config_import, "") {
             ExtrasState.awaitingSystemScreen = true
             openConfig.launch(arrayOf("application/json", "application/zip", "text/plain", "application/octet-stream"))
         }
-        addHint(section, R.string.config_import_hint)
+        addInfo(section, R.string.config_import_hint)
         if (app.olauncher.extras.config.LauncherConfig.canUndo(requireContext())) {
             addRow(section, R.string.config_undo, "") { app.olauncher.extras.config.ConfigUi.undo(this) }
         }
         addRow(section, R.string.showcase_title, "") { showcase.editor() }
-        addHint(section, R.string.showcase_row_hint)
+        addInfo(section, R.string.showcase_row_hint)
     }
 
     /** Usage access, granted on the same system screen upstream uses for screen time. */
@@ -741,9 +779,9 @@ class ExtrasSettingsFragment : BaseFragment() {
     }
 
     /** A toggle that needs Notification access, which is granted in system settings. */
-    private fun notificationAccessToggle(@StringRes label: Int, key: String) {
+    private fun notificationAccessToggle(section: LinearLayout, @StringRes label: Int, key: String) {
         val granted = InilauncherNotificationListener.isAccessGranted(requireContext())
-        addRow(binding.sectionHome, label, onOff(extras.bool(key) && granted)) {
+        addRow(section, label, onOff(extras.bool(key) && granted)) {
             if (extras.bool(key) && granted) {
                 extras.setBool(key, false)
                 populate()
@@ -808,7 +846,26 @@ class ExtrasSettingsFragment : BaseFragment() {
      */
     fun addRow(section: LinearLayout, @StringRes label: Int, value: CharSequence, onClick: (TextView) -> Unit): TextView {
         val gap = (8 * resources.displayMetrics.density).toInt()
-        val row = LinearLayout(requireContext()).apply {
+        val row = object : LinearLayout(requireContext()) {
+            // The value takes the space left after the label and wraps there, but always keeps room for
+            // its longest word (up to half the row), so a long label and its ⓘ never break it mid-word
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                val width = MeasureSpec.getSize(widthMeasureSpec)
+                if (MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED && childCount >= 2) {
+                    val label = getChildAt(0) as TextView
+                    val value = getChildAt(childCount - 1) as TextView
+                    val info = if (childCount > 2) getChildAt(1) else null
+                    val longestWord = value.text.split(' ').maxOfOrNull { value.paint.measureText(it) }?.toInt() ?: 0
+                    val valueWant = minOf(longestWord + value.paddingLeft + value.paddingRight, width / 2)
+                    val infoWidth = info?.let { maxOf(it.minimumWidth, it.measuredWidth) } ?: 0
+                    val margins = children.sumOf { (it.layoutParams as MarginLayoutParams).let { lp -> lp.marginStart + lp.marginEnd } }
+                    val max = (width - paddingLeft - paddingRight - valueWant - infoWidth - margins).coerceAtLeast(width / 4)
+                    // Setting it asks for another layout: only when it changes
+                    if (label.maxWidth != max) label.maxWidth = max
+                }
+                super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            }
+        }.apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
         }
@@ -824,24 +881,117 @@ class ExtrasSettingsFragment : BaseFragment() {
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { marginStart = gap })
         row.addView(valueView, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = 2 * gap })
-        row.setOnClickListener { onClick(valueView) }
+        row.setOnClickListener {
+            onClick(valueView)
+            // Toggles change their value in place: keep the card's summary in step
+            if (_binding != null) sections.refreshSummaries()
+        }
         row.setTag(R.id.settings_label, label) // found by the settings search
         section.addView(row)
         return valueView
     }
 
-    fun addHint(section: LinearLayout, @StringRes text: Int): TextView =
-        TextView(requireContext(), null, 0, R.style.ExtrasRowHint).apply {
-            setText(text)
-            // Layout margins in a style aren't applied to views created in code
-            val side = (8 * resources.displayMetrics.density).toInt()
-            section.addView(this, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(side, side, side, side) })
+    /** Explanations opened with ⓘ, by their row's label; kept while the screen is open. */
+    private val openInfos = mutableSetOf<Int>()
+
+    /**
+     * An explanation for the row labelled [owner] (by default the last row added): hidden until the
+     * row's ⓘ is tapped, and placed right under that row.
+     */
+    fun addInfo(section: LinearLayout, @StringRes text: Int, @StringRes owner: Int = 0): TextView {
+        val row = (if (owner != 0) section.children.firstOrNull { it.getTag(R.id.settings_label) == owner }
+            else section.children.lastOrNull { it.getTag(R.id.settings_label) != null }) as? LinearLayout
+        val label = row?.getTag(R.id.settings_label) as? Int
+        val hint = hintView(text)
+        if (row == null || label == null) {
+            section.addView(hint, hintParams())
+            return hint
         }
+        @Suppress("UNCHECKED_CAST")
+        val hints = (row.getTag(R.id.extras_row_info) as? MutableList<TextView>) ?: mutableListOf<TextView>().also {
+            row.setTag(R.id.extras_row_info, it)
+            row.addView(infoButton(row, label, it), 1)
+        }
+        // Right under the row, after any explanations it already has
+        section.addView(hint, section.indexOfChild(hints.lastOrNull() ?: row) + 1, hintParams())
+        hints += hint
+        hint.isVisible = label in openInfos
+        return hint
+    }
+
+    /** The ⓘ after a row's label: shows or hides the row's explanations. It has its own touch target, so the row still toggles. */
+    private fun infoButton(row: LinearLayout, @StringRes label: Int, hints: List<TextView>): TextView {
+        val dp = resources.displayMetrics.density
+        return TextView(requireContext(), null, 0, R.style.ExtrasRowHint).apply {
+            text = "ⓘ"
+            textSize = 16f
+            gravity = android.view.Gravity.CENTER
+            // A 48dp touch target; the negative margins keep it taking 40dp of the row
+            minWidth = (48 * dp).toInt()
+            minHeight = (48 * dp).toInt()
+            val ripple = android.util.TypedValue()
+            context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)
+            setBackgroundResource(ripple.resourceId)
+            fun describe() { contentDescription = getString(if (label in openInfos) R.string.extras_info_hide else R.string.extras_info_show) }
+            describe()
+            setOnClickListener {
+                val show = label !in openInfos
+                if (show) openInfos += label else openInfos -= label
+                hints.forEach { it.expandVisible(show) }
+                describe()
+            }
+            val inset = (-4 * dp).toInt()
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { setMargins(inset, inset, inset, inset) }
+        }
+    }
+
+    /**
+     * Marks a choice row's value as set away from its default, so its card's summary names it.
+     * Every such row recreates the screen or re-runs populate() when it changes, so this stays right.
+     */
+    private fun TextView.custom(isCustom: Boolean) { (parent as View).setTag(R.id.extras_row_custom, isCustom) }
+
+    /** Opens the explanations of the row labelled [label] at once (landing there from the search). */
+    private fun showInfoNow(@StringRes label: Int) {
+        val row = rowFor(label) ?: return
+        @Suppress("UNCHECKED_CAST")
+        val hints = row.getTag(R.id.extras_row_info) as? List<TextView> ?: return
+        openInfos += label
+        hints.forEach { it.showNow(true) }
+        (row as? ViewGroup)?.getChildAt(1)?.contentDescription = getString(R.string.extras_info_hide)
+    }
+
+    /** A line that's always shown: a status ("Not supported on this phone"), not an explanation. */
+    fun addNote(section: LinearLayout, @StringRes text: Int): TextView =
+        hintView(text).also { section.addView(it, hintParams()) }
+
+    private fun hintView(@StringRes text: Int) = TextView(requireContext(), null, 0, R.style.ExtrasRowHint).apply { setText(text) }
+
+    // Layout margins in a style aren't applied to views created in code
+    private fun hintParams(): LinearLayout.LayoutParams {
+        val side = (8 * resources.displayMetrics.density).toInt()
+        return LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            .apply { setMargins(side, side, side, side) }
+    }
 
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private companion object {
+        /** The cards, top to bottom. */
+        val SECTIONS = listOf(
+            R.string.extras_section_home,
+            R.string.extras_section_notifications,
+            R.string.extras_section_sublist,
+            R.string.extras_section_search,
+            R.string.extras_section_applist,
+            R.string.extras_section_look,
+            R.string.extras_section_wallpaper,
+            R.string.extras_section_privacy,
+            R.string.extras_section_backup,
+        )
     }
 }

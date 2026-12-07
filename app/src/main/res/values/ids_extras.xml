@@ -10,6 +10,8 @@
     <item name="motion_expand" type="id" />
     <item name="motion_expand_dir" type="id" />
     <item name="motion_expand_margins" type="id" />
+    <item name="motion_text" type="id" />
+    <item name="motion_text_transition" type="id" />
     <item name="extras_events_shown" type="id" />
     <item name="extras_sublist_items_shown" type="id" />
     <!-- Inilauncher: hold search pill state and the icon it shows -->
@@ -21,4 +23,7 @@
     <!-- Inilauncher: an Extras row's label string, so the settings search can find the row -->
     <item name="settings_label" type="id" />
     <item name="settings_search_shown" type="id" />
+    <item name="extras_row_info" type="id" />
+    <!-- Inilauncher: a choice row set away from its default, counted in its card's summary -->
+    <item name="extras_row_custom" type="id" />
 </resources>

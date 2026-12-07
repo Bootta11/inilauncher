@@ -13,7 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * "Today's photo → Save" (Extras → Look): keeps the daily list photo on the wallpaper in the
+ * "Today's photo → Save" (Extras → Wallpaper): keeps the daily list photo on the wallpaper in the
  * phone's gallery, at full size. Runs only on tap; nothing at startup.
  *
  * Android 10+ saves into Pictures/Inilauncher through MediaStore, which needs no permission.

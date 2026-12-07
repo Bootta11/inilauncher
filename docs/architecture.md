@@ -7,7 +7,7 @@ Inilauncher is a fork of Olauncher (Kotlin, XML views, fragments + Navigation, v
 - `app/src/main/java/app/olauncher/…`: upstream code. The Kotlin package stays `app.olauncher`. Only the `applicationId` changed (`app.inilauncher`).
 - `app/src/main/java/app/olauncher/extras/`: everything Inilauncher adds, one sub-package per feature.
   - `ExtrasPrefs`: the extras' settings, stored in their own SharedPreferences file (`app.inilauncher.extras`), so upstream's `Prefs` stays unchanged.
-  - `ExtrasSettingsFragment`: the Extras screen, with Home screen, Search & app list, Look, and Privacy & security sections.
+  - `ExtrasSettingsFragment`: the Extras screen. Its rows go into nine folding cards (`ExtrasSections`: Home screen, Notifications & media, Sub list, Search, App list, Look, Wallpaper, Privacy & security, Backup & sharing), one open at a time, each with a one-line summary of what's on. Explanations sit behind each row's ⓘ (`addInfo`); always-shown status lines use `addNote`. A search box at the top (`SettingsSearch.attachExtras`) finds any Extras row, opens its card and lights it up.
   - `UpstreamSettingsHooks`: Inilauncher's changes to upstream's settings screen (relabelled rows, hidden rows, the About dialog).
   - `ExtrasActivityHooks`: activity-level observers (open folder, refresh after folder changes, relock hidden apps when the screen turns off).
   - `HomeExtras`: fills `layout/extras_home.xml`, the block under the clock (note, later weather/events/media).
