@@ -17,6 +17,7 @@ import app.olauncher.extras.ExtrasKeys
 import app.olauncher.extras.ExtrasPrefs
 import app.olauncher.extras.folders.FolderApp
 import app.olauncher.extras.folders.Folders
+import app.olauncher.extras.labels.Labels
 import app.olauncher.extras.iconpack.AppIcons
 import app.olauncher.extras.notifications.InilauncherNotificationListener
 import app.olauncher.extras.picker.InstalledApps
@@ -80,8 +81,8 @@ object LauncherConfig {
         private fun has(permission: String) = ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
     }
 
-    fun export(context: Context, parts: Set<Part>, meta: ConfigMeta): String =
-        ConfigFile.export(store(context), parts, meta, BuildConfig.VERSION_NAME)
+    fun export(context: Context, parts: Set<Part>, meta: ConfigMeta, snapshot: Boolean = false): String =
+        ConfigFile.export(store(context), parts, meta, BuildConfig.VERSION_NAME, snapshot)
 
     /**
      * Reads a picked file, refusing anything over the size limit before it's all in memory. A .zip
@@ -113,7 +114,7 @@ object LauncherConfig {
     // commit, not apply: callers run off the main thread, and the activity is recreated right after
     @android.annotation.SuppressLint("ApplySharedPref")
     fun apply(context: Context, plan: ImportPlan, device: Device, saveUndo: Boolean = true) {
-        if (saveUndo) undoFile(context).writeText(export(context, Part.entries.toSet(), ConfigMeta()))
+        if (saveUndo) undoFile(context).writeText(export(context, Part.entries.toSet(), ConfigMeta(), snapshot = true))
         val up = upstream(context).edit()
         val ex = extras(context).edit()
         ConfigImport.apply(plan, Edits(Editor(up), Editor(ex)), device)
@@ -122,6 +123,7 @@ object LauncherConfig {
         // Drop caches that hold the old values
         AppIcons.setMode(context, ExtrasPrefs(context).string(ExtrasKeys.ICONS).orEmpty())
         Folders.notifyChanged()
+        Labels.notifyChanged()
     }
 
     private fun undoFile(context: Context) = File(context.filesDir, UNDO_FILE)

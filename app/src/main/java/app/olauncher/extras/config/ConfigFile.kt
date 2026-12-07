@@ -66,8 +66,11 @@ object ConfigFile {
     private fun <T> attempt(skips: MutableList<Skip>, block: () -> T): T? =
         try { block() } catch (e: SchemaError) { skips += Skip(e.path, e.reason); null }
 
-    /** This phone's configuration with the chosen [parts], as canonical JSON (sorted keys, all values). */
-    fun export(store: Store, parts: Set<Part>, meta: ConfigMeta, appVersion: String): String {
+    /**
+     * This phone's configuration with the chosen [parts], as canonical JSON (sorted keys, all values).
+     * [snapshot]: a copy to put the phone back to (undo), so it also states what's empty (no labels).
+     */
+    fun export(store: Store, parts: Set<Part>, meta: ConfigMeta, appVersion: String, snapshot: Boolean = false): String {
         val root = JSONObject()
             .put("format", ConfigSchema.FORMAT)
             .put("version", ConfigSchema.VERSION)
@@ -84,7 +87,7 @@ object ConfigFile {
                 ConfigSchema.settings.filter { it.part == part }.forEach { s -> put(s.key, encodeAny(s, s.read(store))) }
             })
         }
-        if (Part.LAYOUT in parts) root.put(Part.LAYOUT.key, ConfigLayout.encode(ConfigLayout.read(store)))
+        if (Part.LAYOUT in parts) root.put(Part.LAYOUT.key, ConfigLayout.encode(ConfigLayout.read(store, snapshot)))
         return canonical(root)
     }
 

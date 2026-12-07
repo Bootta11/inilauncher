@@ -73,6 +73,42 @@
         <item quantity="other">%d folders</item>
     </plurals>
 
+    <!-- App labels (extras/labels) -->
+    <string name="labels_action">Labels</string>
+    <string name="labels">Labels</string>
+    <string name="labels_hint">Tag apps with labels such as AI, Games or Work: long-press an app in the app list and tap Labels. An app can have several. A row of labels then shows above the app list: tap one to see only its apps, tap All to see every app again. In search, type # and a label\'s name or one of its other names (#ai) to list its apps. Tap Labels here to rename a label, give it other names (e.g. igre, play for Games), choose its apps or delete it.</string>
+    <string name="labels_for">Labels for %1$s</string>
+    <string name="labels_new_hint">New label</string>
+    <string name="labels_add">Add</string>
+    <string name="labels_name_needed">Type a label name first</string>
+    <string name="labels_all">All</string>
+    <string name="labels_none_yet">No labels yet.</string>
+    <string name="labels_manage">Labels</string>
+    <string name="labels_rename">Rename</string>
+    <string name="labels_delete">Delete label</string>
+    <string name="labels_apps">Apps…</string>
+    <string name="labels_aliases">Other names</string>
+    <string name="labels_aliases_hint">Other names, e.g. igre, play</string>
+    <string name="labels_with_aliases">%1$s (%2$s)</string>
+    <string name="labels_merged">%1$s merged into %2$s</string>
+    <string name="labels_apps_title">Apps labelled %1$s</string>
+    <string name="labels_chip_description">Show only %1$s apps</string>
+    <string name="labels_suggest">Suggest labels</string>
+    <string name="labels_suggest_hint">Looks at the categories apps give themselves (Games, Social, Music, Video, Photos, News, Maps, Productivity) and a list of known AI apps, and offers labels for them. Nothing changes until you tap Add, and no label or app is ever removed.</string>
+    <string name="labels_suggest_title">Suggested labels</string>
+    <string name="labels_suggest_none">No suggestions: no installed app says what kind it is.</string>
+    <string name="labels_suggest_line">%1$s · %2$s</string>
+    <string name="labels_list_line">%1$s · %2$s</string>
+    <string name="labels_suggested_added">Labels added</string>
+    <plurals name="label_count">
+        <item quantity="one">%d label</item>
+        <item quantity="other">%d labels</item>
+    </plurals>
+    <plurals name="label_app_count">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+
     <!-- Weather -->
     <string name="weather">Weather</string>
     <string name="weather_hint">Shows the temperature under the date. Asks Open-Meteo (open-meteo.com) about once an hour, sending only your approximate location (about 1 km) or the city you choose.</string>

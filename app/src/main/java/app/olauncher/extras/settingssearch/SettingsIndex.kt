@@ -107,6 +107,8 @@ object SettingsIndex {
         e(appList, R.string.sort_by_usage, R.string.sort_by_usage_hint, minSdk = q)
         e(appList, R.string.slot_swipes, R.string.slot_swipes_hint)
         e(appList, R.string.folders, R.string.folders_hint)
+        e(appList, R.string.labels, R.string.labels_hint)
+        e(appList, R.string.labels_suggest, R.string.labels_suggest_hint)
 
         val look = R.string.extras_section_look
         e(look, R.string.font, R.string.font_bold_hint)

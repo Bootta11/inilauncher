@@ -76,6 +76,10 @@ class AppDrawerAdapter(
     // Inilauncher: hold search (search-bar toggle), and the single match whose actions show by themselves
     @Volatile var holdToggled = false
     var autoMenuEnabled = false // Inilauncher: setting "Show actions for a single match"
+    // Inilauncher: which apps a label chip or a "#" search keeps (null: all); asked on the filter thread
+    var labelFilter: (CharSequence?) -> ((AppModel) -> Boolean)? = { null }
+    // Inilauncher: runs once, when the next filtered list is on screen (the label chips fade the list back in)
+    var afterNextPublish: (() -> Unit)? = null
     private var autoMenuApp: AppModel? = null
     private val appFilter = createAppFilter()
     private val myUserHandle = android.os.Process.myUserHandle()
@@ -149,10 +153,16 @@ class AppDrawerAdapter(
                 isBangSearch = charSearch?.startsWith("!") ?: false
                 autoLaunch = allowAutoLaunch && (charSearch?.startsWith(" ")?.not() ?: true) && !holdToggled // Inilauncher
 
-                val appFilteredList = (if (charSearch.isNullOrBlank()) appsList
+                // Inilauncher: a label chip or a "#ai" search keeps only that label's apps
+                val labelKeep = labelFilter(charSearch)
+                val textSearch = if (labelKeep != null && app.olauncher.extras.labels.LabelMatch.isLabelQuery(charSearch)) null else charSearch
+                val appFilteredList = (if (textSearch.isNullOrBlank()) appsList
                 else appsList.filter { app ->
-                    app !is AppModel.PrivateSpaceHeader && appLabelMatches(app.appLabel, charSearch)
-                } as MutableList<AppModel>)
+                    app !is AppModel.PrivateSpaceHeader && appLabelMatches(app.appLabel, textSearch)
+                } as MutableList<AppModel>).let { list -> // Inilauncher: the bottom padding row stays
+                    if (labelKeep == null) list
+                    else list.filter { labelKeep(it) || (it !is AppModel.PrivateSpaceHeader && it.appPackage.isEmpty()) }.toMutableList()
+                }
 
                 val filterResults = FilterResults()
                 filterResults.values = appFilteredList
@@ -165,6 +175,7 @@ class AppDrawerAdapter(
                     val items = it as MutableList<AppModel>
                     appFilteredList = items
                     submitList(appFilteredList) {
+                        afterNextPublish?.let { done -> afterNextPublish = null; done() } // Inilauncher
                         updateAutoMenu(constraint) // Inilauncher
                         autoLaunch(constraint?.toString())
                     }
@@ -375,6 +386,11 @@ class AppDrawerAdapter(
                 appTitle.visibility = View.VISIBLE
                 app.olauncher.extras.folders.FolderUi.addToFolder(root.context, appModel)
             }
+            appLabels.setOnClickListener { // Inilauncher
+                appHideLayout.visibility = View.GONE
+                appTitle.visibility = View.VISIBLE
+                app.olauncher.extras.labels.LabelUi.pickFor(root.context, appModel)
+            }
             appSubList.setOnClickListener { // Inilauncher
                 appHideLayout.visibility = View.GONE
                 appTitle.visibility = View.VISIBLE
@@ -424,8 +440,11 @@ class AppDrawerAdapter(
                 // Only allow renaming non hidden apps
                 appRename.isVisible = flag != Constants.FLAG_HIDDEN_APPS
                 appFolder.isVisible = appModel is AppModel.App && flag == Constants.FLAG_LAUNCH_APP // Inilauncher
+                appLabels.isVisible = flag == Constants.FLAG_LAUNCH_APP && // Inilauncher
+                        app.olauncher.extras.labels.Labels.canLabel(appModel)
                 appSubList.isVisible = flag == Constants.FLAG_LAUNCH_APP && // Inilauncher
                         app.olauncher.extras.sublist.SubListActions.canAdd(root.context, appModel)
+                app.olauncher.extras.AppMenuRow.fit(appHideLayout) // Inilauncher: icons only when crowded
             }
         }
 

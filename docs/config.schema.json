@@ -118,6 +118,43 @@
           "minimum": 0,
           "type": "integer"
         },
+        "labels": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "aliases": {
+                "items": {
+                  "maxLength": 40,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              "apps": {
+                "items": {
+                  "maxLength": 255,
+                  "minLength": 3,
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$",
+                  "type": "string"
+                },
+                "maxItems": 300,
+                "type": "array"
+              },
+              "name": {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "maxItems": 50,
+          "type": "array"
+        },
         "slotSwipes": {
           "items": {
             "additionalProperties": false,

@@ -22,6 +22,8 @@ import app.olauncher.extras.daynight.DayNightWallpapers
 import app.olauncher.extras.daynight.Phase
 import app.olauncher.extras.folders.FolderStore
 import app.olauncher.extras.folders.Folders
+import app.olauncher.extras.labels.LabelStore
+import app.olauncher.extras.labels.LabelUi
 import app.olauncher.extras.search.SlotSwipes
 import app.olauncher.extras.settingssearch.SettingsIndex
 import app.olauncher.extras.settingssearch.SettingsScreen
@@ -252,6 +254,15 @@ class ExtrasSettingsFragment : BaseFragment() {
         addRow(appList, R.string.folders, resources.getQuantityString(R.plurals.folder_count, folderCount, folderCount)) {}
             .custom(folderCount > 0)
         addInfo(appList, R.string.folders_hint)
+        val labelCount = LabelStore(requireContext()).all().size
+        addRow(appList, R.string.labels, resources.getQuantityString(R.plurals.label_count, labelCount, labelCount)) {
+            LabelUi.manage(requireContext()) { if (_binding != null) populate() }
+        }.custom(labelCount > 0)
+        addInfo(appList, R.string.labels_hint)
+        addRow(appList, R.string.labels_suggest, "›") {
+            LabelUi.suggest(requireContext()) { if (_binding != null) populate() }
+        }
+        addInfo(appList, R.string.labels_suggest_hint)
 
         // Look
         addRow(look, R.string.font, getString(FontChoice.current(extras).label)) { anchor ->

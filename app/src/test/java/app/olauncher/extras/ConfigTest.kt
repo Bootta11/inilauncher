@@ -226,7 +226,8 @@ class ConfigTest {
           "slotSwipes": [{"slot": 1, "side": "left", "package": "com.google.android.apps.maps"},
                          {"slot": 2, "side": "right", "package": "com.not.installed"}],
           "sublist": {"apps": [{"package": "com.google.android.apps.maps"}], "cells": [{"package": "com.google.android.apps.maps", "row": 1, "col": 0}]},
-          "folders": [{"name": "Travel", "apps": [{"package": "com.google.android.apps.maps"}, {"package": "com.not.installed"}]}]
+          "folders": [{"name": "Travel", "apps": [{"package": "com.google.android.apps.maps"}, {"package": "com.not.installed"}]}],
+          "labels": [{"name": "Go", "apps": ["com.google.android.apps.maps", "com.not.installed"], "aliases": ["travel", "go", "trips"]}, {"name": "Empty", "apps": []}]
         }
     """)
 
@@ -250,14 +251,18 @@ class ConfigTest {
         val folders = FolderJson.decode(phone.ex.string(ExtrasKeys.FOLDERS))
         assertEquals(listOf("com.google.android.apps.maps"), folders.single().apps.map { it.packageName })
         assertEquals("com.google.android.apps.maps|0=1,0", phone.ex.map[ExtrasKeys.SUBLIST_CELLS])
+        val labels = app.olauncher.extras.labels.LabelJson.decode(phone.ex.string(ExtrasKeys.LABELS))
+        assertEquals(listOf("Go", "Empty"), labels.map { it.name })
+        assertEquals(listOf("com.google.android.apps.maps"), labels.first().apps.map { it.packageName })
+        assertEquals(listOf("travel", "trips"), labels.first().aliases) // "go" is the name itself
         assertTrue(plan.layoutSummary.first().startsWith("Home apps: Camera, Travel ›, Widgets"))
     }
 
     @Test
     fun badLayoutItemsAreSkippedOneByOne() {
-        val plan = Phone().import(file(""""layout": {"homeApps": [{"package": "bad name"}, {"package": "com.android.camera2", "extra": 1}, {"package": "com.android.camera2"}], "folders": "x"}"""))
+        val plan = Phone().import(file(""""layout": {"homeApps": [{"package": "bad name"}, {"package": "com.android.camera2", "extra": 1}, {"package": "com.android.camera2"}], "folders": "x", "labels": [{"name": ""}, {"name": "A", "apps": ["bad name"]}, {"name": "B", "aliases": "x"}]}"""))
         val paths = plan.skips.map { it.path }
-        assertTrue(paths.containsAll(listOf("layout.homeApps[0].package", "layout.homeApps[1].extra", "layout.folders")))
+        assertTrue(paths.containsAll(listOf("layout.homeApps[0].package", "layout.homeApps[1].extra", "layout.folders", "layout.labels[0].name", "layout.labels[1].apps[0]", "layout.labels[2].aliases")))
     }
 
     // ---- Export ----
@@ -280,6 +285,21 @@ class ConfigTest {
         assertEquals(text, ConfigFile.export(other.store, Part.entries.toSet(), ConfigMeta("Mine", ""), "0.1.6"))
         assertEquals(1.3f, other.up.map["TEXT_SIZE_SCALE"])
         assertEquals("SERIF", other.ex.map[ExtrasKeys.FONT])
+    }
+
+    @Test
+    fun undoSnapshotClearsImportedLabels() {
+        val phone = Phone()
+        // A normal export of a phone without labels leaves them out (an import keeps the importer's labels)
+        val shared = ConfigFile.export(phone.store, Part.entries.toSet(), ConfigMeta(), "x")
+        assertFalse(JSONObject(shared).getJSONObject("layout").has("labels"))
+        // The undo snapshot says "no labels", so undoing an import clears the ones it added
+        val snapshot = ConfigFile.export(phone.store, Part.entries.toSet(), ConfigMeta(), "x", snapshot = true)
+        assertEquals(0, JSONObject(snapshot).getJSONObject("layout").getJSONArray("labels").length())
+        phone.import(layoutFile)
+        assertTrue(app.olauncher.extras.labels.LabelJson.decode(phone.ex.string(ExtrasKeys.LABELS)).isNotEmpty())
+        phone.import(snapshot)
+        assertTrue(app.olauncher.extras.labels.LabelJson.decode(phone.ex.string(ExtrasKeys.LABELS)).isEmpty())
     }
 
     @Test
@@ -339,6 +359,6 @@ class ConfigTest {
     @Test
     fun layoutSchemaListsAllFields() {
         val props = ConfigLayout.jsonSchema().getJSONObject("properties").keys().asSequence().toSet()
-        assertEquals(setOf("homeAppsCount", "homeApps", "swipeLeft", "swipeRight", "slotSwipes", "sublist", "folders"), props)
+        assertEquals(setOf("homeAppsCount", "homeApps", "swipeLeft", "swipeRight", "slotSwipes", "sublist", "folders", "labels"), props)
     }
 }

@@ -69,6 +69,24 @@
 
     </LinearLayout>
 
+    <!-- Inilauncher: label chips (All · AI · Games…); only while labels exist -->
+    <HorizontalScrollView
+        android:id="@+id/extrasLabelChips"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:paddingHorizontal="16dp"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/extrasLabelChipRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
     <Space
         android:layout_width="match_parent"
         android:layout_height="0dp"

@@ -26,6 +26,9 @@ import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
 import app.olauncher.databinding.FragmentAppDrawerBinding
 import app.olauncher.extras.ExtrasKeys
+import app.olauncher.extras.labels.LabelChips
+import app.olauncher.extras.labels.LabelMatch
+import app.olauncher.extras.labels.Labels
 import app.olauncher.extras.ExtrasPrefs
 import app.olauncher.extras.iconpack.AppIcons
 import app.olauncher.extras.privacy.HiddenAppsLock
@@ -62,6 +65,7 @@ class DrawerExtras(
     private val top get() = binding.extrasDrawerTop
     private var webJob: Job? = null
     private var suggestionsCache: List<String> = emptyList()
+    private var labelChips: LabelChips? = null
 
     private val launching get() = flag == Constants.FLAG_LAUNCH_APP
 
@@ -75,9 +79,15 @@ class DrawerExtras(
         setUpIconPrefetch()
         hideKeyboardOnScroll()
         if (!launching) return
+        // Labels: chips above the list and "#ai" searches keep only that label's apps
+        val app = context.applicationContext
+        adapter().labelFilter = { query -> Labels.filterFor(app, query) }
+        labelChips = LabelChips(fragment, binding) { onShown ->
+            adapter().afterNextPublish = onShown
+            adapter().filter.filter(binding.search.query)
+        }.also { it.attach() }
         if (prefs.bool(ExtrasKeys.SEARCH_SHORTCUTS)) {
             // Every app's shortcuts: a slow system call, done while the list appears
-            val app = context.applicationContext
             fragment.viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) { SearchProviders.loadShortcuts(app) }
         }
         loadSuggestions()
@@ -487,7 +497,8 @@ class DrawerExtras(
      * A letter ("1p") makes it a normal search again.
      */
     fun allowsAutoLaunch(query: String): Boolean =
-        !(launching && prefs.bool(ExtrasKeys.SEARCH_CALCULATOR) && ExpressionEvaluator.couldBeCalculation(query))
+        !(launching && prefs.bool(ExtrasKeys.SEARCH_CALCULATOR) && ExpressionEvaluator.couldBeCalculation(query)) &&
+            !LabelMatch.isLabelQuery(query) // "#ai" lists a label; it never opens its only app
 
     /** Enter on a sum copies its answer (true); anything else is left to upstream (false). */
     fun submit(query: String): Boolean {
@@ -499,8 +510,10 @@ class DrawerExtras(
 
     fun onQuery(raw: String) {
         if (!launching || fragment.view == null) return
-        val query = raw.trim()
-        top.extrasSuggested.isVisible = query.isEmpty() && top.extrasSuggested.isNotEmpty()
+        labelChips?.onQuery(raw)
+        // A label search ("#ai") lists apps only: no sums, contacts, shortcuts or web
+        val query = if (LabelMatch.isLabelQuery(raw)) "" else raw.trim()
+        top.extrasSuggested.isVisible = raw.isBlank() && top.extrasSuggested.isNotEmpty()
         // In memory: shown at once, with every letter
         val calculation = if (query.isNotEmpty() && prefs.bool(ExtrasKeys.SEARCH_CALCULATOR))
             listOfNotNull(SearchProviders.calculation(query)) else emptyList()

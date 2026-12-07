@@ -5,6 +5,9 @@ import app.olauncher.extras.folders.Folder
 import app.olauncher.extras.folders.FolderApp
 import app.olauncher.extras.folders.FolderJson
 import app.olauncher.extras.folders.Folders
+import app.olauncher.extras.labels.Label
+import app.olauncher.extras.labels.LabelApp
+import app.olauncher.extras.labels.LabelJson
 import app.olauncher.extras.sublist.SubListGrid
 import app.olauncher.extras.widgets.WidgetPanel
 import org.json.JSONArray
@@ -23,6 +26,8 @@ sealed interface HomeEntry {
 data class SlotSwipe(val slot: Int, val left: Boolean, val packageName: String)
 data class CellRef(val packageName: String, val row: Int, val col: Int)
 data class FolderSpec(val name: String, val apps: List<AppRef>)
+/** A label (AI, Games…), its apps by package, and other names it's found by in `#` search. */
+data class LabelSpec(val name: String, val packages: List<String>, val aliases: List<String> = emptyList())
 
 /** The home layout part. Each field is optional; a missing one leaves that part of the phone alone. */
 data class Layout(
@@ -34,6 +39,7 @@ data class Layout(
     val sublistApps: List<AppRef>? = null,
     val sublistCells: List<CellRef>? = null,
     val folders: List<FolderSpec>? = null,
+    val labels: List<LabelSpec>? = null,
 )
 
 /** Something in a file that won't be applied, and why. */
@@ -140,6 +146,10 @@ object ConfigLayout {
     private val apps = S.list(appRef, 100)
     private val folderApps = S.list(appRef, 100)
     private const val MAX_FOLDERS = 50
+    private const val MAX_LABELS = 50
+    private val labelName = S.text(40, minLength = 1)
+    private val labelPackages = S.list(S.packageName(), 300)
+    private val labelAliases = S.list(labelName, Label.MAX_ALIASES)
 
     private fun onlyKeys(o: JSONObject, path: String, vararg allowed: String) {
         o.keys().forEach { if (it !in allowed) throw SchemaError("$path.$it", "isn't allowed here") }
@@ -155,13 +165,17 @@ object ConfigLayout {
             return (0 until array.length()).mapNotNull { i -> attempt { item.parse(array.opt(i), "$path.$name[$i]") } }
         }
         o.keys().forEach { key ->
-            if (key !in setOf("homeAppsCount", "homeApps", "swipeLeft", "swipeRight", "slotSwipes", "sublist", "folders"))
+            if (key !in setOf("homeAppsCount", "homeApps", "swipeLeft", "swipeRight", "slotSwipes", "sublist", "folders", "labels"))
                 skips += Skip("$path.$key", "isn't a known setting")
         }
         val sublist = attempt { o.optJSONObject("sublist")?.also { onlyKeys(it, "$path.sublist", "apps", "cells") } }
         val folders = items("folders", MAX_FOLDERS, folderSpec)?.let { list ->
             val seen = HashSet<String>()
             list.filter { f -> seen.add(f.name.lowercase()).also { if (!it) skips += Skip("$path.folders", "has two folders named \"${f.name}\"") } }
+        }
+        val labels = items("labels", MAX_LABELS, labelSpec)?.let { list ->
+            val seen = HashSet<String>()
+            list.filter { l -> seen.add(l.name.lowercase()).also { if (!it) skips += Skip("$path.labels", "has two labels named \"${l.name}\"") } }
         }
         val homeApps = if (!o.has("homeApps") || o.isNull("homeApps")) null else {
             val array = o.opt("homeApps") as? JSONArray
@@ -183,7 +197,24 @@ object ConfigLayout {
                 }
             },
             folders = folders,
+            labels = labels,
         )
+    }
+
+    private val labelSpec = object : Type<LabelSpec>() {
+        override fun parse(value: Any?, path: String): LabelSpec {
+            val o = value as? JSONObject ?: throw SchemaError(path, "must be {\"name\", \"apps\"}")
+            onlyKeys(o, path, "name", "apps", "aliases")
+            val name = o.field("name", labelName, path) ?: throw SchemaError("$path.name", "is missing")
+            return LabelSpec(name, o.field("apps", labelPackages, path) ?: emptyList(),
+                Label.cleanAliases(name, o.field("aliases", labelAliases, path) ?: emptyList()))
+        }
+        override fun encode(value: LabelSpec): Any = JSONObject().put("name", value.name).put("apps", labelPackages.encode(value.packages))
+            .apply { if (value.aliases.isNotEmpty()) put("aliases", labelAliases.encode(value.aliases)) }
+        override fun jsonSchema(): JSONObject = JSONObject().put("type", "object").put("additionalProperties", false)
+            .put("required", JSONArray(listOf("name")))
+            .put("properties", JSONObject().put("name", labelName.jsonSchema()).put("apps", labelPackages.jsonSchema())
+                .put("aliases", labelAliases.jsonSchema()))
     }
 
     private val folderSpec = object : Type<FolderSpec>() {
@@ -209,6 +240,7 @@ object ConfigLayout {
             layout.sublistCells?.let { put("cells", JSONArray(it.map(cell::encode))) }
         })
         layout.folders?.let { put("folders", JSONArray(it.map(folderSpec::encode))) }
+        layout.labels?.let { put("labels", JSONArray(it.map(labelSpec::encode))) }
     }
 
     fun jsonSchema(): JSONObject = JSONObject().put("type", "object").put("additionalProperties", false).put("properties", JSONObject()
@@ -220,12 +252,13 @@ object ConfigLayout {
         .put("sublist", JSONObject().put("type", "object").put("additionalProperties", false).put("properties", JSONObject()
             .put("apps", apps.jsonSchema())
             .put("cells", JSONObject().put("type", "array").put("maxItems", 100).put("items", cell.jsonSchema()))))
-        .put("folders", JSONObject().put("type", "array").put("maxItems", MAX_FOLDERS).put("items", folderSpec.jsonSchema())))
+        .put("folders", JSONObject().put("type", "array").put("maxItems", MAX_FOLDERS).put("items", folderSpec.jsonSchema()))
+        .put("labels", JSONObject().put("type", "array").put("maxItems", MAX_LABELS).put("items", labelSpec.jsonSchema())))
 
     // ---- This phone's layout ----
 
     /** The current layout, as a file would hold it (pinned shortcuts aren't exported). */
-    fun read(store: Store): Layout {
+    fun read(store: Store, snapshot: Boolean = false): Layout {
         val up = store.upstream
         val folders = FolderJson.decode(store.extras.string(ExtrasKeys.FOLDERS))
         // Folder names must be unique in a file: number repeats
@@ -270,13 +303,20 @@ object ConfigLayout {
             sublistApps = sublistApps,
             sublistCells = cells,
             folders = folders.map { f -> FolderSpec(folderNames.getValue(f.id), f.apps.mapNotNull { ref(it.packageName, it.activityClassName) }) },
+            labels = LabelJson.decode(store.extras.string(ExtrasKeys.LABELS))
+                .distinctBy { it.name.trim().lowercase() }.take(MAX_LABELS)
+                .map { l -> LabelSpec(l.name.trim().take(40), l.apps.map { it.packageName }.distinct().filter { Regex(S.PACKAGE_PATTERN).matches(it) }.take(300),
+                    Label.cleanAliases(l.name, l.aliases).filter { a -> runCatching { labelName.parse(a, "") }.isSuccess }) }
+                // Left out when there are none, so importing someone's file doesn't wipe the importer's labels;
+                // an undo snapshot keeps "[]", so undoing an import clears the labels it added
+                .let { if (it.isEmpty() && !snapshot) null else it },
         )
     }
 
     /** A layout matched against this phone: only installed apps, the user's own profile, new folder ids. */
     data class Resolved(val layout: Layout, val home: List<Any?>, val swipeLeft: FolderApp?, val swipeRight: FolderApp?,
                         val slotSwipes: List<SlotSwipe>, val sublist: List<FolderApp>?, val cells: Map<String, SubListGrid.Cell>?,
-                        val folders: List<Folder>?)
+                        val folders: List<Folder>?, val labels: List<Label>? = null)
 
     fun resolve(layout: Layout, device: Device, skips: MutableList<Skip>): Resolved {
         fun find(ref: AppRef, path: String): FolderApp? = device.app(ref.packageName, ref.activity).also {
@@ -302,14 +342,19 @@ object ConfigLayout {
             val app = sublist?.firstOrNull { it.packageName == c.packageName } ?: device.app(c.packageName, null) ?: return@mapNotNull null
             "${app.packageName}|${app.userSerial}" to SubListGrid.Cell(c.row, c.col)
         }?.toMap()
+        // Labels keep only apps installed here; a missing one is left out quietly (labels are many and loose)
+        val labels = layout.labels?.map { l ->
+            Label(device.newId(), l.name, l.packages.mapNotNull { pkg -> device.app(pkg, null)?.let { LabelApp(it.packageName, it.userSerial) } }.distinct(), l.aliases)
+        }
         return Resolved(layout, home, layout.swipeLeft?.let { find(it, "layout.swipeLeft") },
-            layout.swipeRight?.let { find(it, "layout.swipeRight") }, slotSwipes, sublist, cells, folders)
+            layout.swipeRight?.let { find(it, "layout.swipeRight") }, slotSwipes, sublist, cells, folders, labels)
     }
 
     /** Writes a resolved layout. Only the fields the file had are touched. */
     fun apply(r: Resolved, edits: Edits, device: Device) {
         val up = edits.upstream
         r.folders?.let { edits.extras.putString(ExtrasKeys.FOLDERS, FolderJson.encode(it)) }
+        r.labels?.let { edits.extras.putString(ExtrasKeys.LABELS, LabelJson.encode(it)) }
         r.layout.homeAppsCount?.let { up.putInt("HOME_APPS_NUM", it) }
         if (r.layout.homeApps != null) {
             for (slot in 1..MAX_SLOTS) {
@@ -358,5 +403,6 @@ object ConfigLayout {
         if (r.layout.slotSwipes != null) add("Per-app swipes: ${r.slotSwipes.size}")
         r.sublist?.let { list -> add("Sub list: " + list.joinToString(", ") { it.label }.ifEmpty { "empty" }) }
         r.folders?.let { list -> add("Folders (replace yours): " + list.joinToString(", ") { it.name }.ifEmpty { "none" }) }
+        r.labels?.let { list -> add("Labels (replace yours): " + list.joinToString(", ") { "${it.name} (${it.apps.size})" }.ifEmpty { "none" }) }
     }
 }

@@ -26,4 +26,8 @@
     <item name="extras_row_info" type="id" />
     <!-- Inilauncher: a choice row set away from its default, counted in its card's summary -->
     <item name="extras_row_custom" type="id" />
+    <!-- Inilauncher: a label chip's label id (extras/labels/LabelChips) -->
+    <item name="extras_label_chip" type="id" />
+    <!-- Inilauncher: an app action button's name while the row shows icons only (extras/AppMenuRow) -->
+    <item name="extras_menu_name" type="id" />
 </resources>

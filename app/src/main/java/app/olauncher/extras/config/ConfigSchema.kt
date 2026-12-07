@@ -179,7 +179,7 @@ object ConfigSchema {
     val byKey: Map<String, Setting<*>> = settings.associateBy { it.key }
 
     /** Extras keys the layout part reads and writes (through [ConfigLayout]). */
-    val LAYOUT_KEYS = setOf(ExtrasKeys.SUBLIST_APPS, ExtrasKeys.SUBLIST_CELLS, ExtrasKeys.FOLDERS, ExtrasKeys.SLOT_SWIPES)
+    val LAYOUT_KEYS = setOf(ExtrasKeys.SUBLIST_APPS, ExtrasKeys.SUBLIST_CELLS, ExtrasKeys.FOLDERS, ExtrasKeys.LABELS, ExtrasKeys.SLOT_SWIPES)
 
     /**
      * Extras keys a file can never contain, with the reason: private, device-specific, security,

@@ -13,7 +13,7 @@ safely. It's the only way to move a setup: Android backups and phone-to-phone tr
 |---|---|
 | **Look** | theme, font, text size, bold, app icons (style or icon pack), alignment, clock and date, status bar, blur, e-ink, gesture animations, sub list button and style, notification dot style |
 | **Settings** | how it behaves: search options, A–Z scroller, suggested apps, sort by usage, sub list on/free placement/most-used, notifications, music controls, events, widgets panel, note on/off, weather units, swipe apps on/off, keyboard |
-| **Home layout** (off by default) | the home apps and how many, swipe left/right apps, per-app swipes, the sub list's apps and grid, folders |
+| **Home layout** (off by default) | the home apps and how many, swipe left/right apps, per-app swipes, the sub list's apps and grid, folders, app labels |
 
 **Save** writes the file with Android's save dialog; **Share** sends it through the share sheet. A file with only
 the Look part is a *style*: it holds none of your apps.
@@ -50,7 +50,8 @@ restarts with the new look. **Undo last import** puts back what the last import 
     "swipeLeft": { "package": "com.google.android.deskclock" },
     "slotSwipes": [{ "slot": 1, "side": "left", "package": "com.google.android.apps.maps" }],
     "sublist": { "apps": [{ "package": "com.google.android.apps.maps" }], "cells": [{ "package": "com.google.android.apps.maps", "row": 0, "col": 0 }] },
-    "folders": [{ "name": "Travel", "apps": [{ "package": "com.google.android.apps.maps" }] }]
+    "folders": [{ "name": "Travel", "apps": [{ "package": "com.google.android.apps.maps" }] }],
+    "labels": [{ "name": "AI", "apps": ["com.anthropic.claude", "com.openai.chatgpt"], "aliases": ["llm", "chat"] }]
   }
 }
 ```
@@ -59,6 +60,8 @@ restarts with the new look. **Undo last import** puts back what the last import 
 - Keys are stable public names, not the app's internal preference keys. The full list with every allowed value and
   limit is [`docs/config.schema.json`](config.schema.json) (JSON Schema 2020-12), generated from the app's code.
 - An app is `{"package", "activity"?}`. Without `activity` the app's main launcher entry is used.
+- `labels` lists each label's apps by package only, plus optional `aliases` (other names for `#` search, up to 10). Apps that aren't installed are left out without a warning.
+  A phone without labels exports no `labels` key, so importing its file keeps the importer's labels.
 - Exports are canonical (sorted keys, all values), so the same setup gives the same file.
 - `version` changes only for breaking changes; older files are upgraded on import (`ConfigMigrations`). A file from a
   newer app version is refused.

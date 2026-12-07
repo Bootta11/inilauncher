@@ -95,6 +95,9 @@ object ExtrasKeys {
     // Folders (JSON)
     const val FOLDERS = "folders"
 
+    // App labels (JSON, extras/labels)
+    const val LABELS = "labels"
+
     // Showcase screens for screenshots (JSON, extras/showcase/ShowcaseChoice); never exported
     const val SHOWCASE = "showcase"
 }

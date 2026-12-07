@@ -76,7 +76,7 @@ object FolderUi {
         dialog.showRespectingStatusBar()
     }
 
-    private fun startDrag(list: DragColumn, row: View, move: (Int, Int) -> Unit): DragSession? {
+    internal fun startDrag(list: DragColumn, row: View, move: (Int, Int) -> Unit): DragSession? {
         if (DragSession.of(list) != null) return null
         // Rows are as wide as the dialog: grow from the text's side so it isn't cut off
         row.pivotX = if (row.layoutDirection == View.LAYOUT_DIRECTION_RTL) row.width.toFloat() else 0f
@@ -176,14 +176,14 @@ object FolderUi {
     }
 
     /** Shows [dialog] and lets its text field bring up the keyboard (AlertDialog blocks it by default). */
-    private fun showWithKeyboard(dialog: OlDialog) {
+    internal fun showWithKeyboard(dialog: OlDialog) {
         dialog.showRespectingStatusBar()
         dialog.window?.clearFlags(
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM
         )
     }
 
-    private fun baseDialog(context: Context, title: String): Pair<OlDialog, DialogBaseBinding> {
+    internal fun baseDialog(context: Context, title: String): Pair<OlDialog, DialogBaseBinding> {
         val dialog = OlDialog(context)
         val binding = DialogBaseBinding.inflate(LayoutInflater.from(dialog.context))
         binding.tvTitle.text = title
@@ -192,23 +192,23 @@ object FolderUi {
         return dialog to binding
     }
 
-    private fun column(context: Context) = LinearLayout(context).apply {
+    internal fun column(context: Context) = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(0, dp(context, 8), 0, 0)
     }
 
-    private fun text(context: Context, style: Int, value: String) = TextView(context, null, 0, style).apply {
+    internal fun text(context: Context, style: Int, value: String) = TextView(context, null, 0, style).apply {
         text = value
         gravity = Gravity.START or Gravity.CENTER_VERTICAL
         setPadding(0, dp(context, 10), 0, dp(context, 10))
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
     }
 
-    private fun nameInput(context: Context, value: String): EditText =
+    internal fun nameInput(context: Context, value: String): EditText =
         (LayoutInflater.from(context).inflate(R.layout.extras_folder_name_input, android.widget.FrameLayout(context), false) as EditText).apply {
             setText(value)
             setSelection(text.length)
         }
 
-    private fun dp(context: Context, value: Int) = (value * context.resources.displayMetrics.density).toInt()
+    internal fun dp(context: Context, value: Int) = (value * context.resources.displayMetrics.density).toInt()
 }
