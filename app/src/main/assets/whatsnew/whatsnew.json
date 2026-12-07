@@ -1,5 +1,35 @@
 [
   {
+    "version": "0.1.16",
+    "intro": "Labels sort your apps without moving them: tag apps as Work, Media or AI, then show one label above the app list or find it with #.",
+    "features": [
+      {
+        "title": "Label your apps",
+        "text": "Long-press an app in the app list and tap Labels. Tick the labels it belongs to or type a new one; an app can have several. When the long-press row has many buttons, it shows only their icons.",
+        "image": "label-pick.webp",
+        "imageLight": "label-pick-light.webp"
+      },
+      {
+        "title": "Labels above the app list",
+        "text": "A row of labels sits above the app list. Tap one to see only its apps, and tap All to see every app again.",
+        "image": "label-chips.webp",
+        "imageLight": "label-chips-light.webp"
+      },
+      {
+        "title": "Find a label with #",
+        "text": "Type # and a label's name in search, like #work. A label can have other names too, so #music finds Media. Rename labels, give them other names or reorder them in Extras → App list → Labels.",
+        "image": "label-search.webp",
+        "imageLight": "label-search-light.webp"
+      },
+      {
+        "title": "Suggested labels",
+        "text": "Extras → App list → Suggest labels offers labels from the categories apps give themselves (Games, Social, Music…), plus known AI apps. Nothing changes until you tap Add.",
+        "image": "label-suggest.webp",
+        "imageLight": "label-suggest-light.webp"
+      }
+    ]
+  },
+  {
     "version": "0.1.15",
     "intro": "Extras is easier to find your way around: its settings now sit in folding cards, explanations wait behind ⓘ, and a search box finds any extra.",
     "features": [
@@ -41,9 +71,7 @@
     "features": [
       {
         "title": "A pin you can see",
-        "text": "Apps you pin in the most-used row get a clear badge on their icon: black with a white pin in the light theme, white in the dark theme.",
-        "image": "pin-badge.webp",
-        "imageLight": "pin-badge-light.webp"
+        "text": "Apps you pin in the most-used row get a clear badge on their icon: black with a white pin in the light theme, white in the dark theme."
       },
       {
         "title": "What's new fits on the screen",
