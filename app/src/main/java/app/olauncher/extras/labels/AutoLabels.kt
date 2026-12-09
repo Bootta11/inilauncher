@@ -28,6 +28,22 @@ object AutoLabels {
         "com.larus.nova",                                   // Doubao
     )
 
+    /**
+     * Other names a suggested label gets when Suggest labels creates it (never added to a label the
+     * user already has), so "#songs" or "#chat" work from the start.
+     */
+    val ALIASES: Map<String, List<String>> = mapOf(
+        AI to listOf("chat", "gpt", "assistant"),
+        "Games" to listOf("play"),
+        "Social" to listOf("friends"),
+        "Music" to listOf("songs", "audio"),
+        "Video" to listOf("movies", "tv"),
+        "Photos" to listOf("pictures", "gallery"),
+        "News" to listOf("headlines"),
+        "Maps" to listOf("navigation", "travel"),
+        "Productivity" to listOf("tools"),
+    )
+
     /** The label for one of Android's app categories, or null for none / one we don't name. */
     fun nameFor(category: Int): String? = when (category) {
         ApplicationInfo.CATEGORY_GAME -> "Games"

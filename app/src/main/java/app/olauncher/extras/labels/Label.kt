@@ -95,15 +95,34 @@ object LabelMatch {
 
     fun isLabelQuery(query: CharSequence?): Boolean = query?.trimStart()?.startsWith(PREFIX) == true
 
+    /** The labels a `#` search matches (all of them for a bare `#`); null when [query] isn't a label search. */
+    fun matchingLabels(labels: List<Label>, query: CharSequence?): List<Label>? {
+        val wanted = word(query)?.lowercase() ?: return null
+        return labels.filter { label -> wanted.isEmpty() || label.names.any { nameMatches(it, wanted) } }
+    }
+
     /**
      * The app keys for a `#` search: `#` alone gives every labelled app, `#ga` the apps of every
      * label whose name or alias (or a word in one) starts with "ga". Null when [query] isn't a label search.
      */
-    fun keysFor(labels: List<Label>, query: CharSequence?): Set<String>? {
-        if (!isLabelQuery(query)) return null
-        val wanted = query.toString().trim().drop(1).trim().lowercase()
-        return labels.filter { label -> wanted.isEmpty() || label.names.any { nameMatches(it, wanted) } }.flatMapTo(HashSet()) { it.keys }
+    fun keysFor(labels: List<Label>, query: CharSequence?): Set<String>? =
+        matchingLabels(labels, query)?.flatMapTo(HashSet()) { it.keys }
+
+    /**
+     * The word to offer as another name ("Make #igre another name for…"): when a `#` search of at
+     * least [MIN_OFFER] letters finds no label, and there are labels to add it to. Null otherwise.
+     */
+    fun aliasOffer(labels: List<Label>, query: CharSequence?): String? {
+        val word = word(query)?.take(Label.MAX_NAME)?.trim() ?: return null
+        if (word.length < MIN_OFFER || labels.isEmpty()) return null
+        return word.takeIf { matchingLabels(labels, query).isNullOrEmpty() }
     }
+
+    const val MIN_OFFER = 2
+
+    /** The text after `#`, trimmed; null when [query] isn't a label search. */
+    private fun word(query: CharSequence?): String? =
+        if (!isLabelQuery(query)) null else query.toString().trim().drop(1).trim()
 
     private fun nameMatches(name: String, wanted: String): Boolean {
         val lower = name.lowercase()

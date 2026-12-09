@@ -121,6 +121,31 @@ class LabelsTest {
     }
 
     @Test
+    fun matchingLabelsFollowTheHashWord() {
+        assertNull(LabelMatch.matchingLabels(labels, "games"))
+        assertEquals(listOf("a", "g", "e"), LabelMatch.matchingLabels(labels, "#")?.map { it.id })
+        assertEquals(listOf("g"), LabelMatch.matchingLabels(labels, "#igr")?.map { it.id })
+    }
+
+    @Test
+    fun aliasIsOfferedOnlyWhenNoLabelMatches() {
+        assertEquals("zzz", LabelMatch.aliasOffer(labels, "#zzz"))
+        assertEquals("Board night", LabelMatch.aliasOffer(labels, "#Board night ")) // spaces trimmed, case kept
+        assertNull(LabelMatch.aliasOffer(labels, "#ai"))      // a label matches
+        assertNull(LabelMatch.aliasOffer(labels, "#z"))       // too short
+        assertNull(LabelMatch.aliasOffer(labels, "zzz"))      // not a label search
+        assertNull(LabelMatch.aliasOffer(emptyList(), "#zzz")) // no label to add it to
+    }
+
+    @Test
+    fun builtInAliasesBelongToSuggestedLabels() {
+        val suggestable = setOf(AutoLabels.AI) + (0..20).mapNotNull { AutoLabels.nameFor(it) }
+        assertTrue(AutoLabels.ALIASES.keys.all { it in suggestable })
+        // None repeats its label's name, and they survive cleaning
+        AutoLabels.ALIASES.forEach { (name, aliases) -> assertEquals(aliases, Label.cleanAliases(name, aliases)) }
+    }
+
+    @Test
     fun categoriesBecomeLabelNames() {
         assertEquals("Games", AutoLabels.nameFor(ApplicationInfo.CATEGORY_GAME))
         assertEquals("Music", AutoLabels.nameFor(ApplicationInfo.CATEGORY_AUDIO))

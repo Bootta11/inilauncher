@@ -319,7 +319,14 @@ class AppDrawerAdapter(
                     app.olauncher.extras.folders.FolderUi.showFolderMenu(root.context, (appModel as AppModel.App).activityClassName.orEmpty())
                     return@setOnLongClickListener true
                 }
-                showMenu(flag, appModel, animate = false) // Inilauncher: body moved to showMenu
+                // Inilauncher: every action as a named row in a dialog (the inline row stays for the auto menu)
+                if (appModel.appPackage.isNotEmpty()) app.olauncher.extras.AppActionsDialog.show(root.context, flag, appModel,
+                    app.olauncher.extras.AppActionsDialog.Actions(
+                        rename = { name -> appRenameListener(appModel, name) },
+                        hide = { bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let { appHideListener(appModel, it) } },
+                        info = { appInfoListener(appModel) },
+                        delete = { appDeleteListener(appModel) },
+                    ))
                 true
             }
 

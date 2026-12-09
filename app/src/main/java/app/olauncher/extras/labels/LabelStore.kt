@@ -66,10 +66,16 @@ class LabelStore(context: Context) {
         }
     }
 
-    /** Adds [apps] to the label named [name] (made if missing). Nothing is ever taken away. */
-    fun addAll(name: String, apps: Collection<LabelApp>) {
+    /**
+     * Adds [apps] to the label named [name] (made if missing). Nothing is ever taken away. [aliases]
+     * are set only on a label made here; a label the user already has keeps its own other names.
+     */
+    fun addAll(name: String, apps: Collection<LabelApp>, aliases: List<String> = emptyList()) {
+        val isNew = named(name) == null
         val id = create(name).id
-        update(id) { label -> label.copy(apps = (label.apps + apps).distinct()) }
+        update(id) { label ->
+            label.copy(apps = (label.apps + apps).distinct(), aliases = if (isNew) Label.cleanAliases(label.name, aliases) else label.aliases)
+        }
     }
 
     fun labelsOf(app: LabelApp): List<Label> = all().filter { app in it.apps }

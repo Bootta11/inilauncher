@@ -4,6 +4,7 @@ import android.animation.LayoutTransition
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -45,8 +46,9 @@ class LabelChips(
             if (fragment.view == null || version == seen) return@observe
             seen = version
             update(instant = false)
-            // The shown apps can change (a label lost an app): fade, as for a chip tap; otherwise nothing shows
-            if (Labels.selected != null) swapList() else refilter {}
+            // The shown apps can change (a label lost an app, a "#" search gained an other name): fade, as
+            // for a chip tap; otherwise nothing on screen changes
+            if (Labels.selected != null || labelSearch) swapList() else refilter {}
         }
     }
 
@@ -137,6 +139,11 @@ class LabelChips(
         maxLines = 1
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
         setOnClickListener { select(id) }
+        // Hold a label to rename it, give it other names, change its apps or delete it, right here
+        if (id != null) {
+            setOnLongClickListener { LabelUi.edit(context, id); true }
+            ViewCompat.addAccessibilityAction(this, context.getString(R.string.labels_edit_action)) { _, _ -> LabelUi.edit(context, id); true }
+        }
     }
 
     private fun select(id: String?) {

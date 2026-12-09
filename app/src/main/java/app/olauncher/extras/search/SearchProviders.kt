@@ -24,6 +24,8 @@ sealed class SearchResult(val label: String) {
     class Shortcut(label: String, val appLabel: String, val info: ShortcutInfo) : SearchResult(label)
     class Calculation(label: String, val value: String) : SearchResult(label)
     class WebSuggestion(label: String) : SearchResult(label)
+    /** "Make #igre another name for: Games" ([label] is the label's name). */
+    class LabelAlias(label: String, val labelId: String, val word: String) : SearchResult(label)
 }
 
 /** The search sources beyond upstream's app search. Each is off until turned on in Extras. */

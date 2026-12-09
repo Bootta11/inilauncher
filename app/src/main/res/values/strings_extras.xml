@@ -73,10 +73,18 @@
         <item quantity="other">%d folders</item>
     </plurals>
 
+    <!-- Long-press actions in the app list (extras/AppActionsDialog) -->
+    <string name="app_actions_folder">Add to folder…</string>
+    <string name="app_actions_labels">Labels…</string>
+    <string name="app_actions_sublist_add">Add to sub list</string>
+    <string name="app_actions_sublist_remove">Remove from sub list</string>
+    <string name="app_actions_info">App info</string>
+    <string name="app_actions_reset_name">Reset</string>
+
     <!-- App labels (extras/labels) -->
     <string name="labels_action">Labels</string>
     <string name="labels">Labels</string>
-    <string name="labels_hint">Tag apps with labels such as AI, Games or Work: long-press an app in the app list and tap Labels. An app can have several. A row of labels then shows above the app list: tap one to see only its apps, tap All to see every app again. In search, type # and a label\'s name or one of its other names (#ai) to list its apps. Tap Labels here to rename a label, give it other names (e.g. igre, play for Games), choose its apps or delete it.</string>
+    <string name="labels_hint">Tag apps with labels such as AI, Games or Work: long-press an app in the app list and tap Labels…. An app can have several. A row of labels then shows above the app list: tap one to see only its apps, tap All to see every app again. Hold a label there to rename it or give it other names. In search, type # and a label\'s name or other name (#ai) to list its apps; a # word that finds no label can be made another name of one with a tap.</string>
     <string name="labels_for">Labels for %1$s</string>
     <string name="labels_new_hint">New label</string>
     <string name="labels_add">Add</string>
@@ -91,10 +99,13 @@
     <string name="labels_aliases_hint">Other names, e.g. igre, play</string>
     <string name="labels_with_aliases">%1$s (%2$s)</string>
     <string name="labels_merged">%1$s merged into %2$s</string>
+    <string name="labels_alias_offer">Make #%1$s another name for</string>
+    <string name="labels_alias_added">#%1$s now finds %2$s</string>
+    <string name="labels_edit_action">Edit label</string>
     <string name="labels_apps_title">Apps labelled %1$s</string>
     <string name="labels_chip_description">Show only %1$s apps</string>
     <string name="labels_suggest">Suggest labels</string>
-    <string name="labels_suggest_hint">Looks at the categories apps give themselves (Games, Social, Music, Video, Photos, News, Maps, Productivity) and a list of known AI apps, and offers labels for them. Nothing changes until you tap Add, and no label or app is ever removed.</string>
+    <string name="labels_suggest_hint">Looks at the categories apps give themselves (Games, Social, Music, Video, Photos, News, Maps, Productivity) and a list of known AI apps, and offers labels for them. New labels come with a few other names (Music also answers to songs and audio). Nothing changes until you tap Add, and no label or app is ever removed.</string>
     <string name="labels_suggest_title">Suggested labels</string>
     <string name="labels_suggest_none">No suggestions: no installed app says what kind it is.</string>
     <string name="labels_suggest_line">%1$s · %2$s</string>

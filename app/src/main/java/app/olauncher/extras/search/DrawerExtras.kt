@@ -28,6 +28,7 @@ import app.olauncher.databinding.FragmentAppDrawerBinding
 import app.olauncher.extras.ExtrasKeys
 import app.olauncher.extras.labels.LabelChips
 import app.olauncher.extras.labels.LabelMatch
+import app.olauncher.extras.labels.LabelStore
 import app.olauncher.extras.labels.Labels
 import app.olauncher.extras.ExtrasPrefs
 import app.olauncher.extras.iconpack.AppIcons
@@ -519,7 +520,13 @@ class DrawerExtras(
             listOfNotNull(SearchProviders.calculation(query)) else emptyList()
         val shortcuts = if (query.isNotEmpty() && prefs.bool(ExtrasKeys.SEARCH_SHORTCUTS))
             SearchProviders.shortcuts(context, query) else emptyList()
-        render(calculation + shortcuts)
+        // "#igre" finds no label: offer to make it another name of one (instant, like the other rows)
+        val aliasOffers = LabelStore(context).all().let { labels ->
+            LabelMatch.aliasOffer(labels, raw)?.let { word ->
+                labels.take(MAX_ALIAS_OFFERS).map { SearchResult.LabelAlias(it.name, it.id, word) }
+            }.orEmpty()
+        }
+        render(aliasOffers + calculation + shortcuts)
 
         // Contacts (a database query) and the web (a request) run in the background once typing pauses
         webJob?.cancel()
@@ -542,17 +549,18 @@ class DrawerExtras(
     private fun render(results: List<SearchResult>) {
         val list = top.extrasResults
         list.removeAllViews()
-        var lastKind: Int? = null
+        var lastKind: String? = null
         results.forEach { result ->
             val kind = when (result) {
-                is SearchResult.Calculation -> R.string.search_calculator
-                is SearchResult.Contact -> R.string.search_contacts
-                is SearchResult.Shortcut -> R.string.search_shortcuts
-                is SearchResult.WebSuggestion -> R.string.search_web
+                is SearchResult.Calculation -> context.getString(R.string.search_calculator)
+                is SearchResult.Contact -> context.getString(R.string.search_contacts)
+                is SearchResult.Shortcut -> context.getString(R.string.search_shortcuts)
+                is SearchResult.WebSuggestion -> context.getString(R.string.search_web)
+                is SearchResult.LabelAlias -> context.getString(R.string.labels_alias_offer, result.word)
             }
             if (kind != lastKind) {
                 list.addView(TextView(context, null, 0, R.style.TextSmallLight).apply {
-                    setText(kind)
+                    text = kind
                     textSize = 12f
                     setPadding(0, pad(8), 0, 0)
                 })
@@ -591,6 +599,15 @@ class DrawerExtras(
             is SearchResult.Shortcut -> if (!SearchProviders.launchShortcut(context, result.info))
                 context.showToast(context.getString(R.string.unable_to_open_shortcut))
             is SearchResult.WebSuggestion -> context.openUrl(Constants.URL_DUCK_SEARCH + android.net.Uri.encode(result.label))
+            is SearchResult.LabelAlias -> {
+                // The same "#" search then lists the label's apps (the list fades through LabelChips)
+                val store = LabelStore(context)
+                val label = store.get(result.labelId) ?: return
+                store.setAliases(label.id, label.aliases + result.word)
+                Labels.notifyChanged()
+                context.showToast(context.getString(R.string.labels_alias_added, result.word, label.name))
+                onQuery(binding.search.query?.toString().orEmpty())
+            }
         }
     }
 
@@ -602,6 +619,7 @@ class DrawerExtras(
 
     companion object {
         private const val SPARE_ROWS = 32
+        private const val MAX_ALIAS_OFFERS = 6
         private const val CONTACTS_DELAY_MS = 100L
         private const val WEB_DELAY_MS = 250L
         const val SIDE_LEFT = "left"

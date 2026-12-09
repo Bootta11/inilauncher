@@ -51,7 +51,12 @@ object LabelUi {
         val list = FolderUi.column(ui)
         val rows = FolderUi.column(ui).apply { setPadding(0, 0, 0, 0) }
         fun addRow(label: Label, on: Boolean) {
-            rows.addView(tickRow(ui, label.name, on) { check ->
+            // Hold a label to rename it or give it other names; this dialog comes back afterwards
+            val editLabel = {
+                dialog.dismiss()
+                edit(context, label.id) { pickFor(context, appModel) }
+            }
+            rows.addView(tickRow(ui, label.name, on, editLabel) { check ->
                 // Asked from the store: typing a label's name also ticks it
                 val ticked = app !in store.get(label.id)?.apps.orEmpty()
                 store.setApp(label.id, app, ticked)
@@ -101,7 +106,7 @@ object LabelUi {
     }
 
     /** A name with a ✓ that fades in and out (the row keeps its size). [onTap] gets the ✓. */
-    private fun tickRow(context: Context, name: String, on: Boolean, onTap: (View) -> Unit) = LinearLayout(context).apply {
+    private fun tickRow(context: Context, name: String, on: Boolean, onLongPress: (() -> Unit)? = null, onTap: (View) -> Unit) = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         tag = name
@@ -116,6 +121,10 @@ object LabelUi {
         addView(check)
         isClickable = true
         setOnClickListener { onTap(check) }
+        if (onLongPress != null) {
+            setOnLongClickListener { onLongPress(); true }
+            ViewCompat.addAccessibilityAction(this, context.getString(R.string.labels_edit_action)) { _, _ -> onLongPress(); true }
+        }
     }
 
     // ---- Manage (Extras → App list → Labels) ----
@@ -150,7 +159,7 @@ object LabelUi {
                     dialog.setOnDismissListener(null)
                     dialog.dismiss()
                     if (changed) Labels.notifyChanged()
-                    labelMenu(context, label.id, onChanged)
+                    edit(context, label.id) { onChanged(); manage(context, onChanged) }
                 }
                 setOnClickListener { menu() }
                 setOnTouchListener(HoldDrag({ FolderUi.startDrag(list, it, ::move) }, { menu() }))
@@ -181,11 +190,17 @@ object LabelUi {
     private fun displayName(context: Context, label: Label) =
         if (label.aliases.isEmpty()) label.name else context.getString(R.string.labels_with_aliases, label.name, label.aliases.joinToString(", "))
 
-    /** Rename, set other names for, choose the apps of, or delete one label. */
-    private fun labelMenu(context: Context, labelId: String, onChanged: () -> Unit) {
+    /**
+     * Rename, set other names for, choose the apps of, or delete one label. Opened from Extras, a
+     * long-pressed chip or the app's Labels dialog; [onDone] runs once it closes (any way), so each
+     * caller goes back to where it was.
+     */
+    fun edit(context: Context, labelId: String, onDone: () -> Unit = {}) {
         val store = LabelStore(context)
-        val label = store.get(labelId) ?: return
+        val label = store.get(labelId) ?: return onDone()
         val (dialog, binding) = FolderUi.baseDialog(context, label.name)
+        var handedOff = false // the app picker takes over and calls onDone itself
+        dialog.setOnDismissListener { if (!handedOff) onDone() }
         val ui = dialog.context // rows in the dialog's own colours, like its title
         val list = FolderUi.column(ui)
         val input = FolderUi.nameInput(ui, label.name).apply { setHint(R.string.labels_new_hint) }
@@ -200,8 +215,9 @@ object LabelUi {
         list.addView(aliasInput)
         list.addView(FolderUi.text(ui, R.style.TextSmall, context.getString(R.string.labels_apps)).apply {
             setOnClickListener {
+                handedOff = true
                 dialog.dismiss()
-                chooseApps(context, labelId) { Labels.notifyChanged(); onChanged(); manage(context, onChanged) }
+                chooseApps(context, labelId) { Labels.notifyChanged(); onDone() }
             }
         })
         binding.contentContainer.addView(list)
@@ -212,9 +228,7 @@ object LabelUi {
             store.delete(labelId)
             if (Labels.selected == labelId) Labels.selected = null
             Labels.notifyChanged()
-            onChanged()
             dialog.dismiss()
-            manage(context, onChanged)
         }
         binding.tvAction.setText(R.string.save)
         binding.tvAction.setOnClickListener {
@@ -231,12 +245,8 @@ object LabelUi {
                 store.setAliases(labelId, aliases)
                 // An alias that is another label's name or alias stays: it just finds both labels in "#" search
             }
-            if (store.get(labelId) != label) {
-                Labels.notifyChanged()
-                onChanged()
-            }
+            if (store.get(labelId) != label) Labels.notifyChanged()
             dialog.dismiss()
-            manage(context, onChanged)
         }
         FolderUi.showWithKeyboard(dialog)
     }
@@ -308,7 +318,7 @@ object LabelUi {
             binding.tvAction.setText(R.string.labels_add)
             binding.tvAction.setOnClickListener {
                 val store = LabelStore(context)
-                suggestions.filter { it.first in chosen }.forEach { (name, apps) -> store.addAll(name, apps) }
+                suggestions.filter { it.first in chosen }.forEach { (name, apps) -> store.addAll(name, apps, AutoLabels.ALIASES[name].orEmpty()) }
                 if (chosen.isNotEmpty()) {
                     Labels.notifyChanged()
                     onChanged()
