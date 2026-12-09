@@ -3,6 +3,7 @@ package app.olauncher.helper
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.os.Build
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.Menu
@@ -17,6 +18,9 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import app.olauncher.R
 import app.olauncher.data.Prefs
@@ -56,13 +60,14 @@ class OlDialog(context: Context) : AlertDialog(context) {
 
     private var blur: WindowBlur? = null
     private var cancelOutside = true
+    private var frame: DialogFrame? = null
 
     override fun setView(view: View) {
         val card = FrameLayout(context).apply {
             background = ContextCompat.getDrawable(context, R.drawable.bg_dialog)
             addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
-        super.setView(DialogFrame(context, card) { if (cancelOutside && isShowing) cancel() })
+        super.setView(DialogFrame(context, card) { if (cancelOutside && isShowing) cancel() }.also { frame = it })
     }
 
     override fun setCanceledOnTouchOutside(cancel: Boolean) {
@@ -79,7 +84,16 @@ class OlDialog(context: Context) : AlertDialog(context) {
         val window = window
         window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         window?.setLayout(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        // The keyboard shrinks the window; DialogFrame then lifts the card above it
+        // Inilauncher: Android 15+ no longer resizes the window for the keyboard, so the card stayed under
+        // it. There the window draws edge to edge and DialogFrame keeps the card clear of the bars and the
+        // keyboard itself. Older Android still resizes the window (below), which DialogFrame follows as before.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) window?.let { w ->
+            WindowCompat.setDecorFitsSystemWindows(w, false)
+            ViewCompat.setOnApplyWindowInsetsListener(w.decorView) { v, insets ->
+                frame?.setInsets(insets)
+                ViewCompat.onApplyWindowInsets(v, insets)
+            }
+        }
         window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         if (window == null || Prefs(context).showStatusBar) {
             show()
@@ -108,9 +122,24 @@ class OlDialog(context: Context) : AlertDialog(context) {
 private class DialogFrame(context: Context, private val card: View, private val onOutside: () -> Unit) : FrameLayout(context) {
 
     private var pinnedTop = -1
+    /** The status bar (or cutout) above, and the navigation bar or keyboard below, whichever is taller. */
+    private var insetTop = 0
+    private var insetBottom = 0
 
     init {
         addView(card, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+    }
+
+    fun setInsets(insets: WindowInsetsCompat) {
+        val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+        val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+        val top = bars.top
+        val bottom = maxOf(bars.bottom, ime.bottom)
+        if (top != insetTop || bottom != insetBottom) {
+            insetTop = top
+            insetBottom = bottom
+            requestLayout()
+        }
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -122,10 +151,11 @@ private class DialogFrame(context: Context, private val card: View, private val 
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
-        val space = bottom - top
+        // The free space between the bars (and above the keyboard)
+        val space = (bottom - top - insetTop - insetBottom).coerceAtLeast(0)
         val h = card.measuredHeight
         if (pinnedTop < 0 && h > 0 && space > 0) pinnedTop = ((space - h) / 2).coerceAtLeast(0)
-        val y = pinnedTop.coerceAtMost(space - h).coerceAtLeast(0)
+        val y = insetTop + pinnedTop.coerceAtMost(space - h).coerceAtLeast(0)
         card.layout(0, y, right - left, y + h)
     }
 
