@@ -96,6 +96,7 @@
     <string name="labels_delete">Delete label</string>
     <string name="labels_apps">Apps…</string>
     <string name="labels_aliases">Other names</string>
+    <string name="labels_name_caption">Name</string>
     <string name="labels_aliases_hint">Other names, e.g. igre, play</string>
     <string name="labels_with_aliases">%1$s (%2$s)</string>
     <string name="labels_merged">%1$s merged into %2$s</string>

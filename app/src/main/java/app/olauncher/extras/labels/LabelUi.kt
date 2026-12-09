@@ -186,6 +186,14 @@ object LabelUi {
         else -> null
     }
 
+    /** A small dimmed caption above a field in a label dialog. */
+    private fun caption(context: Context, text: Int) = TextView(context, null, 0, R.style.TextSmallLight).apply {
+        setText(text)
+        textSize = 12f
+        setPadding(0, FolderUi.dp(context, 8), 0, 0)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO // the fields carry their own names
+    }
+
     /** "Games (igre, play)": the name with its aliases. */
     private fun displayName(context: Context, label: Label) =
         if (label.aliases.isEmpty()) label.name else context.getString(R.string.labels_with_aliases, label.name, label.aliases.joinToString(", "))
@@ -203,8 +211,11 @@ object LabelUi {
         dialog.setOnDismissListener { if (!handedOff) onDone() }
         val ui = dialog.context // rows in the dialog's own colours, like its title
         val list = FolderUi.column(ui)
-        val input = FolderUi.nameInput(ui, label.name).apply { setHint(R.string.labels_new_hint) }
+        val input = FolderUi.nameInput(ui, label.name).apply { setHint(R.string.labels_new_hint); contentDescription = context.getString(R.string.labels_name_caption) }
+        // Small captions, so a filled-in field still says what it is
+        list.addView(caption(ui, R.string.labels_name_caption))
         list.addView(input)
+        list.addView(caption(ui, R.string.labels_aliases))
         // Other names for "#" search, comma-separated
         val aliasInput = FolderUi.nameInput(ui, label.aliases.joinToString(", ")).apply {
             setHint(R.string.labels_aliases_hint)
