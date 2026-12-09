@@ -12,6 +12,10 @@ developer docs in `docs/` stay out of it.
 
 ## Editing
 
+**Keep it current:** every change that adds, removes or visibly changes a feature updates the feature tour (and any
+screenshot that now shows an old screen) in the same change, along with the README's Features list. Before a release,
+check the site shows what's new. Project rule: `CLAUDE.md` → "Website and README: keep them in step with the app".
+
 - **Text and layout:** `site/index.html`, `site/_layouts/default.html` (header and footer), `site/assets/site.css`,
   `site/assets/site.js`. Dark by default, light when the device prefers it. The header's switch (Auto → Dark → Light)
   overrides that and is remembered in the visitor's browser; screenshots fade between their dark and light picture.

@@ -39,8 +39,12 @@
       text: Drag along the letters on the side to jump through a long list with your thumb. A big letter shows where you are.
     - title: Hold an app
       shot: appmenu
-      alt: A row of actions over an app in the list, with Uninstall, Rename, Hide, Folder, Sub list, Info and Close
-      text: Rename it, hide it, put it in a folder or the sub list, open its app info or uninstall it.
+      alt: A list of actions for Chrome over the blurred app list, with Rename, Hide, Add to folder, Labels, Add to sub list, App info and Uninstall
+      text: Every action in one plain list. Rename or hide it, add it to a folder, labels or the sub list, open its app info or uninstall it.
+    - title: Labels
+      shot: labels
+      alt: The app list filtered to the Work label, with All, Work, Media and Tools chips above Calendar, Contacts, Drive and Gmail
+      text: Tag apps with labels and tap one above the list to see only its apps. Type #work in search, or let it suggest labels for you.
     - title: Folders
       shot: folder
       alt: A folder named Tools open over the app list
@@ -60,6 +64,8 @@
       text: hold back the one-match auto-open when you just want to look an app up.
     - title: Hidden apps
       text: keep apps out of the list without uninstalling them.
+    - title: Other names for labels
+      text: give a label extra names, so #calls or #music finds it too.
 
 - title: Look
   items:
@@ -88,12 +94,14 @@
       shot: daynight
       single: true
       alt: The home screen split in two, dark over a night sky on one side and light over a snowy forest on the other
-      text: A new wallpaper every day, from Inilauncher's photo list or your own folders. Switch to light by day and dark at night, by the sun.
-    - title: Blur and settings
+      text: A new wallpaper every day from Inilauncher's photo list or your own folders, light by day and dark at night. Keep one you like in your gallery.
+    - title: Extras, neatly folded
       shot: extras
-      alt: The Extras settings screen over a blurred wallpaper, with switches for weather, upcoming events, a note and widgets
-      text: The wallpaper softens behind the app list and settings. Each extra says what it needs and whether it uses the internet.
+      alt: The Extras screen with a search box and folding cards for Home screen, Notifications and media, Sub list, Search and App list, one open with an explanation
+      text: Extras sit in folding cards that show what's on. Tap ⓘ to read what a setting does, or search for any setting.
   more:
+    - title: Blur
+      text: the wallpaper softens behind menus and settings.
     - title: E-ink mode
       text: light theme, no animations and no blur for e-ink screens.
     - title: Gesture animations

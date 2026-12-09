@@ -28,9 +28,19 @@ Every release with a change people can see gets a What's new entry for the versi
 - **Before tagging:** add the entry at the top of `app/src/main/assets/whatsnew/whatsnew.json`, with an intro and one page per visible change.
 - **Screenshots when possible:** take them on the screenshot emulator with `scripts/whatsnew-shot.sh`, in dark and light themes. If no emulator can be used, still add the entry without images. Never skip the entry.
 - **Get it approved first:** put the pages on a private review page for the user, and tag only after they approve it.
+- **Check the website too:** before tagging, make sure the site and the README show the release's visible changes (see "Website and README: keep them in step with the app" below).
 - **Only fixes nobody sees:** ask the user before tagging without an entry. Don't decide alone.
 - **Website, docs or scripts only:** when nothing in the app changed since the last tag, don't tag at all, even when asked to "commit, tag, push". Commit and push only, and say the tag was skipped. A tag builds and ships an app release.
 - **If a release already went out without one:** say so plainly, and add the notes to the next version. Never move a pushed tag.
+
+## Website and README: keep them in step with the app
+
+The public site (`site/`, https://inilauncher.bootta.dev) and the README's feature list must show what the app does now. Follow `docs/website.md`.
+
+- **Same change:** when a change adds, removes or visibly changes a feature, update `site/_data/features.yml` in the same change. Add or edit an item, or add a line to "Also here". Update the README's Features list too.
+- **Outdated pictures:** replace any site screenshot that now shows an old screen (`site/assets/shots/features/`, dark and light). Take them on the screenshot emulator, never on a personal phone.
+- **Review:** put new or replaced site pictures and texts on the same private review page as the What's new entry, and commit only after the user approves them.
+- **Nothing visible changed:** no site update needed.
 
 ## Screenshot emulator: start it right
 
