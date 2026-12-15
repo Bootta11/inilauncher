@@ -42,7 +42,7 @@ The launcher draws plain black text on a light wallpaper and white text on a dar
 - **Light photos are very bright where the text sits**: the clock (top left) and the app names (left, lower middle). On a 150×300 thumbnail those areas should average at least 190 out of 255 grey, with little contrast (standard deviation of 25 or less). Mid-tone photos (150–175) make black text hard to read.
 - **Dark photos stay dark everywhere behind the text**, not just on average: the brightest 5% of those areas should stay under about 90. Bright spots such as sea foam, lit clouds or city lights behind the text make white text unreadable.
 - **Something to recognise**: clouds, a beach, a tree, a peak, a flower. A plain colour gradient isn't enough.
-- **A new theme**: before adding a photo, count the themes already in the list and pick one that's missing or rare. Don't add another of a theme that's already common, such as night skies (10 of 30 dark photos). Ideas for new themes: flowers, leaves, a city at night, rain, water, sand, snow, interiors.
+- **A new theme**: before adding a photo, count the themes already in the list and pick one that's missing or rare. Don't add another of a theme that's already common, such as night skies (9 of 30 dark photos), leaves and ferns, or pale sand. Ideas for new themes: a city at night, interiors, stones, shells, frost, birds.
 - **Calm, soft photos**: soft pastel skies, pale beaches and soft snow work for light; dark forests, mountains, sea and flowers for dark. Saturated or dramatic skies, fog and grey haze don't.
 - **Portrait and free**: portrait orientation, and the free Unsplash License (not Unsplash+).
 
