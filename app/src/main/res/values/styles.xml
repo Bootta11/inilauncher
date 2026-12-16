@@ -13,6 +13,8 @@
         <item name="android:fitsSystemWindows">false</item>
         <item name="android:windowShowWallpaper">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
+        <!-- Inilauncher: lets Android draw the background blur (Android 12+ only; see BackgroundBlur) -->
+        <item name="android:windowIsTranslucent">@bool/launcher_window_translucent</item>
         <item name="android:windowFullscreen">false</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>

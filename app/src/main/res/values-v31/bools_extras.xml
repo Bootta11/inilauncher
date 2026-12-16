@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Inilauncher: Android only draws a window's background blur when its theme is translucent
+         (see BackgroundBlur). Older versions have no background blur, so they stay opaque. -->
+    <bool name="launcher_window_translucent">true</bool>
+</resources>

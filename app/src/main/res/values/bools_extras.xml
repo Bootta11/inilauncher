@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Inilauncher: the window may turn translucent only where background blur exists (Android 12+) -->
+    <bool name="launcher_window_translucent">false</bool>
+</resources>
